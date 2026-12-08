@@ -9,9 +9,11 @@
     window.__obrLoadError = '';
     (async function loadObrModule() {
       const esmUrls = [
+        "https://esm.sh/@owlbear-rodeo/sdk@3.1.0?bundle",
         "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm",
-        "https://esm.sh/@owlbear-rodeo/sdk@3.1.0"
+        "https://unpkg.com/@owlbear-rodeo/sdk@3.1.0?module"
       ];
+      const errors = [];
       for (const url of esmUrls) {
         try {
           const mod = await import(url);
@@ -21,11 +23,12 @@
             window.dispatchEvent(new Event("obr-sdk-loaded"));
             return;
           }
+          errors.push(url + ': invalid export');
         } catch (err) {
-          console.warn("OBR module load failed for", url, err);
+          errors.push(url + ': ' + (err && err.message ? err.message : String(err)));
         }
       }
-      window.__obrLoadError = 'ESM CDN unreachable';
+      window.__obrLoadError = errors.join(' | ');
       window.dispatchEvent(new Event("obr-sdk-failed"));
     })();
   </script>
@@ -135,6 +138,9 @@
               <span id="obr-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
               <span id="obr-status-text">STANDALONE</span>
             </span>
+            <span id="obr-role-badge" class="hidden items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40" title="Your Owlbear Rodeo Session Role">
+              GM MODE
+            </span>
           </div>
           <p class="text-xs text-slate-400">Dynamic Defensive Zones, Combined Arms & Group DC Tracker</p>
         </div>
@@ -187,9 +193,9 @@
           <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Battle Telemetry</span>
           <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1">
             <span class="text-xs text-slate-400">Turn</span>
-            <button onclick="changeTurn(-1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">-</button>
+            <button data-gm-only onclick="changeTurn(-1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">-</button>
             <span id="turn-counter" class="font-mono font-bold text-sm text-cyan-400 w-5 text-center">1</span>
-            <button onclick="changeTurn(1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">+</button>
+            <button data-gm-only onclick="changeTurn(1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">+</button>
           </div>
         </div>
 
@@ -231,7 +237,7 @@
             <p class="text-xs text-slate-400 mt-0.5">Enter player 1d20 rolls in the roster below to auto-calculate group success.</p>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div data-gm-only class="flex items-center gap-2">
             <label for="dc-modifier" class="text-xs text-slate-400">DC Mod:</label>
             <input id="dc-modifier" type="number" value="0" onchange="updateDcModifier(this.value)" class="w-16 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1 text-xs font-mono text-center text-white focus:outline-none focus:border-cyan-500" />
             <button onclick="clearTurnRolls()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
@@ -284,7 +290,7 @@
           </h2>
           <p class="text-xs text-slate-400">Select the active contested zone; if the Group DC fails, surviving enemies deal 1 DMG/unit to it on turn advance.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div data-gm-only class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1.5 bg-slate-950 border border-amber-500/40 rounded-xl px-2.5 py-1.5">
             <span class="text-[11px] font-semibold text-amber-300 whitespace-nowrap">Active Zone:</span>
             <select id="active-zone-select" onchange="setActiveZone(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-xs text-white focus:outline-none focus:border-amber-400">
@@ -316,9 +322,9 @@
               <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
               Player Roster
             </h2>
-            <p class="text-xs text-slate-400">Player names auto-map to Owlbear Character tokens on your active map.</p>
+            <p id="roster-subtitle" class="text-xs text-slate-400">Player names auto-map to Owlbear Character tokens on your active map.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div data-gm-only class="flex items-center gap-2">
             <button id="btn-sync-obr-players" onclick="importObrCharacterTokens()" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Scan active Owlbear Rodeo map and import Character tokens">
               <span>↻ Import Map Tokens</span>
             </button>
@@ -333,7 +339,7 @@
         </div>
 
         <!-- End of Turn Resolution Bar -->
-        <div class="mt-4 pt-4 border-t border-slate-800/90 flex flex-col gap-2">
+        <div data-gm-only class="mt-4 pt-4 border-t border-slate-800/90 flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="pending-tasks-preview" class="text-[11px] font-mono text-slate-400">Pending: 0 attacks • 0 saves • 0 at-risk</span>
             <button onclick="nextTurn()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-bold tracking-wide shadow-lg shadow-cyan-950/50 flex items-center justify-center gap-2 transition">
@@ -357,7 +363,7 @@
             </h2>
             <p class="text-xs text-slate-400">Defeating enemy squads immediately lowers next turn's Group DC by 2 per unit.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div data-gm-only class="flex items-center gap-2">
             <button onclick="spawnReinforcements()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition" title="Spawn max(2, floor(N/2)) enemy units">
               + Wave
             </button>
@@ -522,122 +528,122 @@
       </div>
 
       <div class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-3">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-          6. Owlbear & GM Console Controls
-        </h3>
-        <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-          <li><strong class="text-indigo-300">Owlbear Token Mapping:</strong> Player names automatically link to matching Character tokens on your active map (or pick a token manually). Dropping a player to <strong>0 HP</strong> dims &amp; tints their token crimson with <code>[DEFEATED]</code>.</li>
-          <li><strong class="text-amber-300">Active Zone & Auto-Scale:</strong> Set which zone is currently contested. Use <em>Auto-Scale HP (6×N)</em> to size all zones to your attendance count.</li>
-          <li><strong class="text-rose-300">+ Wave Button:</strong> Spawns <code class="text-slate-200">max(2, floor(N / 2))</code> reinforcement units when a zone falls or on a planned turn milestone.</li>
-          <li><strong class="text-cyan-300">Resolve & Advance Turn:</strong> Automatically applies queued damage, checks unsaved 1–10 players, damages the Active Zone, archives a Discord summary in the <strong>Turn Log</strong> drawer, and clears rolls for the next round.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <script>
-    const STORAGE_KEY = 'swtor_siege_command_v4';
-
-    const UNIT_TYPES = ['Infantry', 'Vehicle', 'Air'];
-    const SPECIALTIES = ['Anti-Infantry', 'Anti-Vehicle', 'Anti-Air'];
-
-    const GUILD_RANKS = [
-      { rank: 'E1', label: 'E1 - Hopeful / Cadet', hp: 2 },
-      { rank: 'E2', label: 'E2 - Acolyte / Private', hp: 2 },
-      { rank: 'E3', label: 'E3 - Apprentice / Sergeant', hp: 3 },
-      { rank: 'O1', label: 'O1 - Sith Discipe / Lieutenant', hp: 4 },
-      { rank: 'O2', label: 'O2 - Sith Lord / Captain', hp: 4 },
-      { rank: 'O3', label: 'O3 - High Lord / Colonel', hp: 4 },
-      { rank: 'O4', label: 'O4 - Overlord / General', hp: 4 },
-      { rank: 'O5', label: 'O5 - Darth / Governor', hp: 5 },
-      { rank: 'O6', label: 'O6 - Dark Lord / Moff', hp: 5 },
-      { rank: 'O7', label: 'O7 - Dark Council / Grand Moff', hp: 6 },
-      { rank: 'O8', label: 'O8 - Wrath / Supreme Commander', hp: 7 },
-      { rank: 'O9', label: 'O9 - Voice / Grand Vizier', hp: 7 },
-      { rank: 'O10', label: 'O10 - Emperor / Empress', hp: 15 }
-    ];
-
-    const SPECIALTY_TO_TARGET = {
-      'Anti-Infantry': 'Infantry',
-      'Anti-Vehicle': 'Vehicle',
-      'Anti-Air': 'Air'
-    };
-
-    function createId() {
-      return 'id_' + Math.random().toString(36).substring(2, 9);
-    }
-
-    const defaultState = {
-      turn: 1,
-      dcModifier: 0,
-      activeZoneId: '',
-      turnLogs: [],
-      zones: [
-        { id: createId(), name: 'Zone 1: Outer Perimeter', currentHp: 30, maxHp: 30, notes: 'Forward barricades & turret emplacements' },
-        { id: createId(), name: 'Zone 2: Courtyard Breach', currentHp: 36, maxHp: 36, notes: 'Reinforced durasteel bulkhead' },
-        { id: createId(), name: 'Zone 3: Command Bunker', currentHp: 45, maxHp: 45, notes: 'Final fallback & shield generator' }
-      ],
-      players: [
-        { id: createId(), name: 'Commander Vane', rank: 'O6', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 5, maxHp: 5, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' },
-        { id: createId(), name: 'Captain Kaelen', rank: 'O3', unitType: 'Vehicle', specialty: 'Anti-Vehicle', currentHp: 4, maxHp: 4, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' },
-        { id: createId(), name: 'Lieutenant Sera', rank: 'O2', unitType: 'Air', specialty: 'Anti-Air', currentHp: 4, maxHp: 4, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' },
-        { id: createId(), name: 'Sergeant Torin', rank: 'E3', unitType: 'Infantry', specialty: 'Anti-Vehicle', currentHp: 3, maxHp: 3, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' },
-        { id: createId(), name: 'Specialist Mira', rank: 'E2', unitType: 'Infantry', specialty: 'Anti-Air', currentHp: 2, maxHp: 2, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' }
-      ],
-      enemies: [
-        { id: createId(), name: 'Assault Squad Alpha', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 4, maxHp: 4, note: 'Advancing on Zone 1' },
-        { id: createId(), name: 'Assault Squad Bravo', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 4, maxHp: 4, note: 'Flanking left' },
-        { id: createId(), name: 'Siege Walker KX-9', unitType: 'Vehicle', specialty: 'Anti-Vehicle', currentHp: 6, maxHp: 6, note: 'Heavy artillery shelling' },
-        { id: createId(), name: 'Armored Carrier', unitType: 'Vehicle', specialty: 'Anti-Infantry', currentHp: 5, maxHp: 5, note: 'Deploying troops' },
-        { id: createId(), name: 'Interceptor Wing', unitType: 'Air', specialty: 'Anti-Air', currentHp: 4, maxHp: 4, note: 'Strafing run' },
-        { id: createId(), name: 'Gunship Raptor', unitType: 'Air', specialty: 'Anti-Vehicle', currentHp: 5, maxHp: 5, note: 'High altitude cover' }
-      ]
-    };
-    defaultState.activeZoneId = defaultState.zones[0].id;
-
-    let state = loadState();
-
-    // --- Owlbear Rodeo SDK Integration ---
+    // --- Owlbear Rodeo SDK Integration & Room Sync ---
     const OBR_EXT_META_KEY = 'swtor.siege.console/tokenState';
+    const OBR_ROOM_STATE_KEY = 'swtor.siege.console/roomState';
     let obrReady = false;
     let obrSceneReady = false;
+    let obrRole = 'GM'; // 'GM' | 'PLAYER' (defaults to 'GM' when standalone outside OBR)
+    let obrPlayerId = '';
+    let obrPlayerName = '';
     let obrCharacterTokens = []; // { id, name, rawLabel }
+    let isApplyingRemoteRoomState = false;
+    let roomSyncTimer = null;
 
-    function getCleanTokenName(item) {
-      const labelText = (item.text && typeof item.text.plainText === 'string') ? item.text.plainText.trim() : '';
-      const raw = labelText || (item.name || '').trim();
-      return raw.replace(/\s*\[DEFEATED\]\s*$/i, '').trim();
+    function isGmUser() {
+      return !obrReady || obrRole === 'GM';
     }
 
-    function normalizeName(str) {
-      return String(str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    function canCurrentUserEditPlayer(player) {
+      if (isGmUser()) return true;
+      if (!player) return false;
+      if (obrPlayerId && player.ownerObrPlayerId === obrPlayerId) return true;
+      if (obrPlayerName && normalizeName(player.name) === normalizeName(obrPlayerName)) return true;
+      return false;
     }
 
-    function autoMatchPlayersToObrTokens(shouldSave = true) {
-      if (!obrReady || !obrSceneReady) return;
-      let changed = false;
-
+    function claimPlayerEntry(playerId) {
+      if (!obrReady || !obrPlayerId) return;
+      const target = state.players.find(p => p.id === playerId);
+      if (!target) return;
       state.players.forEach(p => {
-        if (p.obrTokenId) {
-          const exists = obrCharacterTokens.some(t => t.id === p.obrTokenId);
-          if (!exists) {
-            p.obrTokenId = '';
-            changed = true;
-          }
+        if (p.ownerObrPlayerId === obrPlayerId && p.id !== playerId) {
+          p.ownerObrPlayerId = '';
         }
-        if (!p.obrTokenId && p.name) {
-          const pNorm = normalizeName(p.name);
-          const match = obrCharacterTokens.find(t => normalizeName(t.name) === pNorm);
-          if (match) {
-            p.obrTokenId = match.id;
-            changed = true;
-          }
+      });
+      target.ownerObrPlayerId = obrPlayerId;
+      saveState();
+      renderPlayers();
+      showToast(`Claimed ${target.name} as your active unit!`, 'success');
+    }
+
+    function unclaimPlayerEntry(playerId) {
+      const target = state.players.find(p => p.id === playerId);
+      if (!target) return;
+      target.ownerObrPlayerId = '';
+      saveState();
+      renderPlayers();
+      showToast(`Released control of ${target.name}.`, 'info');
+    }
+
+    function syncStateToObrRoom() {
+      if (!obrReady || !window.OBR || !window.OBR.room || isApplyingRemoteRoomState) return;
+      clearTimeout(roomSyncTimer);
+      roomSyncTimer = setTimeout(async () => {
+        try {
+          const payload = JSON.parse(JSON.stringify(state));
+          payload._updatedAt = Date.now();
+          payload._updatedBy = obrPlayerId || 'local';
+          await window.OBR.room.setMetadata({
+            [OBR_ROOM_STATE_KEY]: payload
+          });
+        } catch (err) {
+          console.warn('OBR room metadata sync failed:', err);
+        }
+      }, 120);
+    }
+
+    function applyIncomingRoomState(remoteState) {
+      if (!remoteState || typeof remoteState !== 'object') return;
+      if (!Array.isArray(remoteState.zones) || !Array.isArray(remoteState.players) || !Array.isArray(remoteState.enemies)) return;
+      if (remoteState._updatedBy && obrPlayerId && remoteState._updatedBy === obrPlayerId) return;
+
+      isApplyingRemoteRoomState = true;
+      try {
+        const sanitized = sanitizeLoadedState(remoteState);
+        state = sanitized;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+        renderAll();
+      } finally {
+        isApplyingRemoteRoomState = false;
+      }
+    }
+
+    function applyRolePermissionsToStaticUi() {
+      const gmMode = isGmUser();
+      document.querySelectorAll('[data-gm-only]').forEach(el => {
+        if (gmMode) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
         }
       });
 
-      if (changed && shouldSave) {
-        saveState();
+      const roleBadge = document.getElementById('obr-role-badge');
+      if (roleBadge) {
+        if (!obrReady) {
+          roleBadge.classList.add('hidden');
+          roleBadge.classList.remove('inline-flex');
+        } else if (gmMode) {
+          roleBadge.classList.remove('hidden');
+          roleBadge.classList.add('inline-flex');
+          roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40';
+          roleBadge.textContent = 'GM CONSOLE';
+        } else {
+          roleBadge.classList.remove('hidden');
+          roleBadge.classList.add('inline-flex');
+          roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+          roleBadge.textContent = `PLAYER: ${obrPlayerName || 'OPERATIVE'}`;
+        }
+      }
+
+      const rosterSub = document.getElementById('roster-subtitle');
+      if (rosterSub) {
+        rosterSub.textContent = gmMode
+          ? 'Player names auto-map to Owlbear Character tokens on your active map.'
+          : 'Claim your unit below to roll 1d20, pick targets, save allies, and update your notes live.';
       }
     }
 
@@ -800,9 +806,11 @@
         dot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping';
         text.textContent = 'OBR HANDSHAKE...';
       } else if (window.__obrLoadError) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/40';
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/40 cursor-help';
+        badge.title = window.__obrLoadError;
         dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
-        text.textContent = 'SDK LOAD FAILED';
+        const isStandalone = window.self === window.top;
+        text.textContent = isStandalone ? 'NOT IN OBR IFRAME' : 'SDK BLOCKED';
       }
     }
 
@@ -814,8 +822,43 @@
       obrSdkInitialized = true;
       window.OBR.onReady(async () => {
         obrReady = true;
+        try {
+          obrRole = await window.OBR.player.getRole();
+          obrPlayerId = await window.OBR.player.getId();
+          obrPlayerName = await window.OBR.player.getName();
+        } catch (err) {
+          console.warn('OBR player info fallback:', err);
+        }
+
+        // Load shared room state if already present in this Owlbear room
+        try {
+          const roomMeta = await window.OBR.room.getMetadata();
+          if (roomMeta && roomMeta[OBR_ROOM_STATE_KEY]) {
+            applyIncomingRoomState(roomMeta[OBR_ROOM_STATE_KEY]);
+          } else if (obrRole === 'GM') {
+            syncStateToObrRoom();
+          }
+        } catch (err) {
+          console.warn('OBR room metadata read skipped:', err);
+        }
+
         await refreshObrCharacterTokens();
         updateObrConnectionBadge();
+        applyRolePermissionsToStaticUi();
+        renderAll();
+
+        window.OBR.player.onChange(playerInfo => {
+          if (playerInfo.role) obrRole = playerInfo.role;
+          if (playerInfo.name) obrPlayerName = playerInfo.name;
+          applyRolePermissionsToStaticUi();
+          renderAll();
+        });
+
+        window.OBR.room.onMetadataChange(meta => {
+          if (meta && meta[OBR_ROOM_STATE_KEY]) {
+            applyIncomingRoomState(meta[OBR_ROOM_STATE_KEY]);
+          }
+        });
 
         window.OBR.scene.onReadyChange(async isReady => {
           obrSceneReady = isReady;
@@ -832,18 +875,68 @@
               name: getCleanTokenName(item) || 'Unnamed Token',
               rawLabel: (item.text && item.text.plainText) ? item.text.plainText : ''
             }));
-          autoMatchPlayersToObrTokens(true);
+          if (isGmUser()) {
+            autoMatchPlayersToObrTokens(true);
+          }
           updateObrConnectionBadge();
           renderPlayers();
         });
       });
     }
-
-    function ensureActiveZone() {
-      if (!Array.isArray(state.zones) || state.zones.length === 0) {
-        state.activeZoneId = '';
-        return null;
+    function sanitizeLoadedState(parsed) {
+      if (!Array.isArray(parsed.turnLogs)) {
+        parsed.turnLogs = [];
       }
+      if (typeof parsed.activeZoneId === 'undefined') {
+        parsed.activeZoneId = parsed.zones.length > 0 ? parsed.zones[0].id : '';
+      }
+      parsed.players.forEach(p => {
+        if (typeof p.rank === 'undefined') p.rank = '';
+        if (typeof p.obrTokenId === 'undefined') p.obrTokenId = '';
+        if (typeof p.ownerObrPlayerId === 'undefined') p.ownerObrPlayerId = '';
+        if (!UNIT_TYPES.includes(p.unitType)) p.unitType = 'Infantry';
+        if (!SPECIALTIES.includes(p.specialty)) p.specialty = 'Anti-Infantry';
+        if (!p.actionMode) p.actionMode = 'attack';
+        if (!p.nat20Mode) p.nat20Mode = 'double_damage';
+        if (typeof p.attackTargetId === 'undefined') p.attackTargetId = '';
+        if (typeof p.saveTargetId === 'undefined') p.saveTargetId = '';
+        const r = Number(p.roll);
+        if (p.roll !== '' && p.roll !== null && !isNaN(r) && r >= 1 && r <= 10) {
+          p.attackTargetId = '';
+          p.saveTargetId = '';
+          p.actionMode = 'attack';
+        }
+      });
+      parsed.enemies.forEach(e => {
+        if (!UNIT_TYPES.includes(e.unitType)) e.unitType = 'Infantry';
+        if (!SPECIALTIES.includes(e.specialty)) e.specialty = 'Anti-Infantry';
+      });
+      return parsed;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        if (!parsed.zones || !parsed.players || !parsed.enemies) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+        return sanitizeLoadedState(parsed);
+      } catch (e) {
+        console.error('Failed to load saved state:', e);
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+      syncStateToObrRoom();
+    }
       const current = state.zones.find(z => z.id === state.activeZoneId);
       if (current && Number(current.currentHp) > 0) {
         return current;
@@ -1727,41 +1820,7 @@
         outcomePill.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300';
         outcomePill.textContent = 'FAILED';
         outcomeTitle.className = 'text-base font-bold text-rose-300 my-1';
-        outcomeTitle.textContent = 'Enemy Breaks Through';
-        outcomeDesc.textContent = '0 offensive damage dealt; surviving enemies deal 1 DMG/unit to the Active Zone.';
-      }
-
-      const pendingEl = document.getElementById('pending-tasks-preview');
-      if (pendingEl) {
-        const queuedAttacks = state.players.filter(p => Number(p.currentHp) > 0 && !isPlayerAtRisk(p) && (isPlayerNat20(p) || p.actionMode !== 'save') && p.attackTargetId).length;
-        const queuedSaves = state.players.filter(p => Number(p.currentHp) > 0 && !isPlayerAtRisk(p) && (isPlayerNat20(p) ? p.nat20Mode === 'damage_and_save' : p.actionMode === 'save') && p.saveTargetId).length;
-        const atRiskCount = state.players.filter(p => isPlayerAtRisk(p)).length;
-        const activeZone = ensureActiveZone();
-        const zoneLabel = activeZone ? activeZone.name : 'No Zone';
-        pendingEl.textContent = `Pending: ${queuedAttacks} attack(s) • ${queuedSaves} save(s) • ${atRiskCount} at-risk • Front: ${zoneLabel}`;
-      }
-    }
-
-    function renderZones() {
-      const container = document.getElementById('zones-container');
-      const selectEl = document.getElementById('active-zone-select');
-      const activeZone = ensureActiveZone();
-
-      if (selectEl) {
-        if (state.zones.length === 0) {
-          selectEl.innerHTML = `<option value="">-- No Zones --</option>`;
-        } else {
-          selectEl.innerHTML = state.zones.map(z => {
-            const breached = Number(z.currentHp) <= 0 ? ' [BREACHED]' : '';
-            return `<option value="${z.id}" ${activeZone && activeZone.id === z.id ? 'selected' : ''}>${escapeHtml(z.name)} (${z.currentHp}/${z.maxHp})${breached}</option>`;
-          }).join('');
-        }
-      }
-
-      if (state.zones.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-8 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">No defensive zones configured. Click "+ Add Zone" to create one.</div>`;
-        return;
-      }
+      const gmMode = isGmUser();
 
       container.innerHTML = state.zones.map(zone => {
         const pct = zone.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((zone.currentHp / zone.maxHp) * 100))) : 0;
@@ -1778,14 +1837,18 @@
           <div class="bg-slate-950/90 border ${borderClass} rounded-xl p-4 flex flex-col justify-between transition">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2.5">
-                <input type="text" value="${escapeHtml(zone.name)}" onchange="updateZone('${zone.id}', 'name', this.value)" class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-amber-400 text-sm font-bold text-white focus:outline-none w-full" />
+                <input type="text" ${gmMode ? '' : 'disabled'} value="${escapeHtml(zone.name)}" onchange="updateZone('${zone.id}', 'name', this.value)" class="bg-transparent border-b border-transparent ${gmMode ? 'hover:border-slate-700 focus:border-amber-400' : ''} text-sm font-bold text-white focus:outline-none w-full" />
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="setActiveZone('${zone.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase transition ${isActive ? 'bg-amber-500/25 text-amber-200 border border-amber-400/60' : 'bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700'}" title="Set as the contested zone taking enemy damage">
-                    ${isActive ? '★ Active Front' : 'Set Active'}
-                  </button>
-                  <button onclick="removeZone('${zone.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Delete Zone">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                  </button>
+                  ${gmMode ? `
+                    <button type="button" onclick="setActiveZone('${zone.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase transition ${isActive ? 'bg-amber-500/25 text-amber-200 border border-amber-400/60' : 'bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700'}" title="Set as the contested zone taking enemy damage">
+                      ${isActive ? '★ Active Front' : 'Set Active'}
+                    </button>
+                    <button onclick="removeZone('${zone.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Delete Zone">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                  ` : (isActive ? `
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-amber-500/25 text-amber-200 border border-amber-400/60">★ Active Front</span>
+                  ` : '')}
                 </div>
               </div>
 
@@ -1796,22 +1859,24 @@
 
               <!-- Zone HP Controls -->
               <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-1">
-                  <button onclick="adjustZoneHp('${zone.id}', -2)" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold transition">-2</button>
-                  <button onclick="adjustZoneHp('${zone.id}', -1)" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold transition">-1</button>
-                  <button onclick="adjustZoneHp('${zone.id}', 1)" class="px-2 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-800/50 text-emerald-300 text-xs font-mono font-bold transition">+1</button>
-                  <button onclick="adjustZoneHp('${zone.id}', 2)" class="px-2 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-800/50 text-emerald-300 text-xs font-mono font-bold transition">+2</button>
-                </div>
+                ${gmMode ? `
+                  <div class="flex items-center gap-1">
+                    <button onclick="adjustZoneHp('${zone.id}', -2)" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold transition">-2</button>
+                    <button onclick="adjustZoneHp('${zone.id}', -1)" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold transition">-1</button>
+                    <button onclick="adjustZoneHp('${zone.id}', 1)" class="px-2 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-800/50 text-emerald-300 text-xs font-mono font-bold transition">+1</button>
+                    <button onclick="adjustZoneHp('${zone.id}', 2)" class="px-2 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-800/50 text-emerald-300 text-xs font-mono font-bold transition">+2</button>
+                  </div>
+                ` : `<span class="text-[11px] font-mono text-slate-400">${isBreached ? 'BREACHED' : `${pct}% Integrity`}</span>`}
 
                 <div class="flex items-center gap-1 text-xs font-mono">
-                  <input type="number" min="0" value="${zone.currentHp}" onchange="updateZone('${zone.id}', 'currentHp', this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center text-white font-bold focus:outline-none focus:border-amber-400" />
+                  <input type="number" min="0" ${gmMode ? '' : 'disabled'} value="${zone.currentHp}" onchange="updateZone('${zone.id}', 'currentHp', this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center text-white font-bold focus:outline-none focus:border-amber-400 disabled:opacity-80" />
                   <span class="text-slate-500">/</span>
-                  <input type="number" min="1" value="${zone.maxHp}" onchange="updateZone('${zone.id}', 'maxHp', this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center text-slate-300 focus:outline-none focus:border-amber-400" />
+                  <input type="number" min="1" ${gmMode ? '' : 'disabled'} value="${zone.maxHp}" onchange="updateZone('${zone.id}', 'maxHp', this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center text-slate-300 focus:outline-none focus:border-amber-400 disabled:opacity-80" />
                 </div>
               </div>
             </div>
 
-            <input type="text" value="${escapeHtml(zone.notes)}" placeholder="Zone status / hazards..." onchange="updateZone('${zone.id}', 'notes', this.value)" class="w-full bg-slate-900/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600" />
+            <input type="text" ${gmMode ? '' : 'disabled'} value="${escapeHtml(zone.notes)}" placeholder="${gmMode ? 'Zone status / hazards...' : 'No zone hazards noted'}" onchange="updateZone('${zone.id}', 'notes', this.value)" class="w-full bg-slate-900/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600 disabled:opacity-75" />
           </div>
         `;
       }).join('');
@@ -1825,8 +1890,12 @@
       }
 
       const activeEnemies = state.enemies.filter(e => Number(e.currentHp) > 0);
+      const gmMode = isGmUser();
 
       container.innerHTML = state.players.map(player => {
+        const canEditThisPlayer = canCurrentUserEditPlayer(player);
+        const isOwnedByMe = !gmMode && obrPlayerId && player.ownerObrPlayerId === obrPlayerId;
+        const isClaimedByOther = !gmMode && player.ownerObrPlayerId && player.ownerObrPlayerId !== obrPlayerId;
         const isDown = Number(player.currentHp) <= 0;
         const hpPct = player.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((player.currentHp / player.maxHp) * 100))) : 0;
         const hpBarColor = isDown ? 'bg-slate-700' : (hpPct <= 35 ? 'bg-rose-500' : (hpPct <= 65 ? 'bg-amber-400' : 'bg-cyan-400'));
@@ -1865,6 +1934,8 @@
           cardBorderClass = 'border-amber-400/75 ring-1 ring-amber-400/30 bg-amber-950/15';
         } else if (atRisk && isSaved) {
           cardBorderClass = 'border-emerald-500/50 bg-emerald-950/10';
+        } else if (canEditThisPlayer && !gmMode) {
+          cardBorderClass = 'border-cyan-500/60 ring-1 ring-cyan-500/25';
         }
 
         const rollInputClass = isUnsavedAtRisk
@@ -1876,18 +1947,32 @@
               : 'bg-slate-900 border-slate-700 text-white';
 
         return `
-          <div class="bg-slate-950/90 border ${cardBorderClass} rounded-xl p-3.5 transition">
-            <!-- Row 1: Name, Rank, Alert Badges & Delete -->
+          <div class="bg-slate-950/90 border ${cardBorderClass} rounded-xl p-3.5 transition ${!canEditThisPlayer ? 'opacity-85' : ''}">
+            <!-- Row 1: Name, Rank, Alert Badges & Claim/Delete -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-                <select onchange="updatePlayer('${player.id}', 'rank', this.value)" title="Select Guild Rank (auto-sets Max & Current HP)" class="max-w-[185px] sm:max-w-[225px] bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1 text-xs font-mono font-semibold text-cyan-300 focus:outline-none focus:border-cyan-400 shrink-0 truncate">
+                <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'rank', this.value)" title="Select Guild Rank (auto-sets Max & Current HP)" class="max-w-[185px] sm:max-w-[225px] bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1 text-xs font-mono font-semibold text-cyan-300 focus:outline-none focus:border-cyan-400 shrink-0 truncate disabled:opacity-75">
                   <option value="" ${!player.rank ? 'selected' : ''}>-- Guild Rank --</option>
                   ${GUILD_RANKS.map(r => `<option value="${r.rank}" ${player.rank === r.rank ? 'selected' : ''}>${r.label} (${r.hp} HP)</option>`).join('')}
                 </select>
-                <input type="text" value="${escapeHtml(player.name)}" onchange="updatePlayer('${player.id}', 'name', this.value)" class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-cyan-400 text-sm font-bold text-white focus:outline-none w-full" />
+                <input type="text" ${canEditThisPlayer ? '' : 'disabled'} value="${escapeHtml(player.name)}" onchange="updatePlayer('${player.id}', 'name', this.value)" class="bg-transparent border-b border-transparent ${canEditThisPlayer ? 'hover:border-slate-700 focus:border-cyan-400' : ''} text-sm font-bold text-white focus:outline-none w-full" />
               </div>
 
               <div class="flex items-center gap-1.5">
+                ${!gmMode ? (
+                  isOwnedByMe ? `
+                    <button type="button" onclick="unclaimPlayerEntry('${player.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 hover:bg-cyan-500/30 transition" title="Click to release control of this unit">
+                      ✓ Your Unit
+                    </button>
+                  ` : !isClaimedByOther ? `
+                    <button type="button" onclick="claimPlayerEntry('${player.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-800 hover:bg-cyan-500/20 text-slate-300 hover:text-cyan-200 border border-slate-700 hover:border-cyan-500/40 transition" title="Claim this unit to edit your roll, targets, and notes">
+                      Claim Unit
+                    </button>
+                  ` : `
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-900 text-slate-500 border border-slate-800">Locked</span>
+                  `
+                ) : ''}
+
                 ${isUnsavedAtRisk ? `
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wide bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse flex items-center gap-1" title="Rolled 1–10: Under Fire! Needs an ally save.">
                     ⚠ Under Fire (1–10)
@@ -1906,9 +1991,11 @@
                   </span>
                 ` : ''}
 
-                <button onclick="removePlayer('${player.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Remove Player">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
+                ${gmMode ? `
+                  <button onclick="removePlayer('${player.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Remove Player">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  </button>
+                ` : ''}
               </div>
             </div>
 
@@ -1917,7 +2004,7 @@
               <div class="h-full ${hpBarColor} transition-all duration-300" style="width: ${hpPct}%"></div>
             </div>
 
-            ${obrReady ? `
+            ${obrReady && gmMode ? `
               <!-- Owlbear Rodeo Character Token Mapping Bar -->
               <div class="flex items-center justify-between gap-2 mb-2.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border ${linkedToken ? 'border-indigo-500/40' : 'border-slate-800'}">
                 <div class="flex items-center gap-1.5 text-[11px] shrink-0">
@@ -1936,7 +2023,7 @@
               <!-- Unit Type -->
               <div class="sm:col-span-3">
                 <label class="block text-[10px] text-slate-500 mb-0.5">Unit Type</label>
-                <select onchange="updatePlayer('${player.id}', 'unitType', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'unitType', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 disabled:opacity-75">
                   ${UNIT_TYPES.map(t => `<option value="${t}" ${player.unitType === t ? 'selected' : ''}>${t}</option>`).join('')}
                 </select>
               </div>
@@ -1944,7 +2031,7 @@
               <!-- Specialty -->
               <div class="sm:col-span-4">
                 <label class="block text-[10px] text-slate-500 mb-0.5">Specialty (2× DMG)</label>
-                <select onchange="updatePlayer('${player.id}', 'specialty', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'specialty', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 disabled:opacity-75">
                   ${SPECIALTIES.map(s => `<option value="${s}" ${player.specialty === s ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
               </div>
@@ -1953,17 +2040,17 @@
               <div class="sm:col-span-3">
                 <label class="block text-[10px] text-slate-500 mb-0.5">HP (Cur / Max)</label>
                 <div class="flex items-center gap-1">
-                  <button onclick="adjustPlayerHp('${player.id}', -1)" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-300 text-xs font-mono">-</button>
-                  <input type="number" min="0" value="${player.currentHp}" onchange="updatePlayer('${player.id}', 'currentHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-white font-bold focus:outline-none focus:border-cyan-500" />
+                  ${canEditThisPlayer ? `<button onclick="adjustPlayerHp('${player.id}', -1)" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-300 text-xs font-mono">-</button>` : ''}
+                  <input type="number" min="0" ${canEditThisPlayer ? '' : 'disabled'} value="${player.currentHp}" onchange="updatePlayer('${player.id}', 'currentHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-white font-bold focus:outline-none focus:border-cyan-500 disabled:opacity-80" />
                   <span class="text-slate-600 text-xs">/</span>
-                  <input type="number" min="1" value="${player.maxHp}" onchange="updatePlayer('${player.id}', 'maxHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-slate-400 focus:outline-none focus:border-cyan-500" />
+                  <input type="number" min="1" ${canEditThisPlayer ? '' : 'disabled'} value="${player.maxHp}" onchange="updatePlayer('${player.id}', 'maxHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-slate-400 focus:outline-none focus:border-cyan-500 disabled:opacity-80" />
                 </div>
               </div>
 
               <!-- 1d20 Roll -->
               <div class="sm:col-span-2">
                 <label class="block text-[10px] ${isUnsavedAtRisk ? 'text-rose-400 font-semibold' : nat20 ? 'text-amber-300 font-semibold' : 'text-cyan-400'} mb-0.5">1d20 Roll</label>
-                <input type="number" min="1" max="30" placeholder="--" value="${player.roll}" oninput="updatePlayer('${player.id}', 'roll', this.value)" class="w-full border rounded-lg py-1 px-2 text-center font-mono text-xs font-bold focus:outline-none focus:border-cyan-400 transition ${rollInputClass}" />
+                <input type="number" min="1" max="30" ${canEditThisPlayer ? '' : 'disabled'} placeholder="--" value="${player.roll}" oninput="updatePlayer('${player.id}', 'roll', this.value)" class="w-full border rounded-lg py-1 px-2 text-center font-mono text-xs font-bold focus:outline-none focus:border-cyan-400 transition disabled:opacity-75 ${rollInputClass}" />
               </div>
             </div>
 
@@ -1980,10 +2067,10 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-[11px] font-semibold text-amber-200">Natural 20 Effect:</span>
                   <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-amber-500/40">
-                    <button type="button" onclick="updatePlayer('${player.id}', 'nat20Mode', 'double_damage')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${isNat20DoubleMode ? 'bg-amber-500/25 text-amber-200 border border-amber-400/50' : 'text-slate-400 hover:text-slate-200'}">
+                    <button type="button" ${canEditThisPlayer ? '' : 'disabled'} onclick="updatePlayer('${player.id}', 'nat20Mode', 'double_damage')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition disabled:opacity-75 ${isNat20DoubleMode ? 'bg-amber-500/25 text-amber-200 border border-amber-400/50' : 'text-slate-400 hover:text-slate-200'}">
                       💥 Double Damage (2×)
                     </button>
-                    <button type="button" onclick="updatePlayer('${player.id}', 'nat20Mode', 'damage_and_save')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${isNat20DualMode ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50' : 'text-slate-400 hover:text-slate-200'}">
+                    <button type="button" ${canEditThisPlayer ? '' : 'disabled'} onclick="updatePlayer('${player.id}', 'nat20Mode', 'damage_and_save')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition disabled:opacity-75 ${isNat20DualMode ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50' : 'text-slate-400 hover:text-slate-200'}">
                       ⚡ Damage + Save Ally
                     </button>
                   </div>
@@ -1992,7 +2079,7 @@
                 <div class="grid grid-cols-1 ${isNat20DualMode ? 'sm:grid-cols-2' : ''} gap-2">
                   <div class="flex items-center gap-1.5">
                     <span class="text-[11px] text-slate-400 whitespace-nowrap">Target:</span>
-                    <select onchange="updatePlayer('${player.id}', 'attackTargetId', this.value)" class="w-full bg-slate-900 border border-amber-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+                    <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'attackTargetId', this.value)" class="w-full bg-slate-900 border border-amber-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-400 disabled:opacity-75">
                       <option value="">-- Select Enemy Target --</option>
                       ${activeEnemies.map(e => {
                         const dmg = getPlayerPlannedDamage(player, e);
@@ -2005,7 +2092,7 @@
                   ${isNat20DualMode ? `
                     <div class="flex items-center gap-1.5">
                       <span class="text-[11px] text-emerald-300 whitespace-nowrap">Save:</span>
-                      <select onchange="updatePlayer('${player.id}', 'saveTargetId', this.value)" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+                      <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'saveTargetId', this.value)" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 disabled:opacity-75">
                         <option value="">-- Select Ally to Save --</option>
                         ${otherPlayers.map(ally => {
                           const allyRisk = isPlayerAtRisk(ally) ? ' ⚠ AT RISK' : '';
@@ -2019,10 +2106,10 @@
             ` : `
               <div class="flex flex-wrap items-center gap-2 mb-2.5">
                 <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
-                  <button type="button" onclick="updatePlayer('${player.id}', 'actionMode', 'attack')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${!isSavingMode ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200'}">
+                  <button type="button" ${canEditThisPlayer ? '' : 'disabled'} onclick="updatePlayer('${player.id}', 'actionMode', 'attack')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition disabled:opacity-75 ${!isSavingMode ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200'}">
                     ⚔ Deal Damage
                   </button>
-                  <button type="button" onclick="updatePlayer('${player.id}', 'actionMode', 'save')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${isSavingMode ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'text-slate-400 hover:text-slate-200'}">
+                  <button type="button" ${canEditThisPlayer ? '' : 'disabled'} onclick="updatePlayer('${player.id}', 'actionMode', 'save')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition disabled:opacity-75 ${isSavingMode ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'text-slate-400 hover:text-slate-200'}">
                     🛡 Save Ally
                   </button>
                 </div>
@@ -2030,7 +2117,7 @@
                 ${isSavingMode ? `
                   <div class="flex-1 min-w-[160px] flex items-center gap-1.5">
                     <span class="text-[11px] text-slate-400 whitespace-nowrap">Saving:</span>
-                    <select onchange="updatePlayer('${player.id}', 'saveTargetId', this.value)" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+                    <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'saveTargetId', this.value)" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 disabled:opacity-75">
                       <option value="">-- Select Ally to Save --</option>
                       ${otherPlayers.map(ally => {
                         const allyRisk = isPlayerAtRisk(ally) ? ' ⚠ AT RISK' : '';
@@ -2041,7 +2128,7 @@
                 ` : `
                   <div class="flex-1 min-w-[175px] flex items-center gap-1.5">
                     <span class="text-[11px] text-slate-400 whitespace-nowrap">Target:</span>
-                    <select onchange="updatePlayer('${player.id}', 'attackTargetId', this.value)" class="w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+                    <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'attackTargetId', this.value)" class="w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 disabled:opacity-75">
                       <option value="">-- Select Enemy Target --</option>
                       ${activeEnemies.map(e => {
                         const dmg = getPlayerPlannedDamage(player, e);
@@ -2055,7 +2142,7 @@
             `}
 
             <!-- Row 3: Action Note -->
-            <input type="text" value="${escapeHtml(player.note)}"
+            <input type="text" ${canEditThisPlayer ? '' : 'disabled'} value="${escapeHtml(player.note)}"
               placeholder="${
                 atRisk
                   ? `Pinned down by enemy fire (Roll ${player.roll}) — cannot deal damage this turn...`
@@ -2070,7 +2157,7 @@
                         : 'Action / Position note (optional)...'
               }"
               onchange="updatePlayer('${player.id}', 'note', this.value)"
-              class="w-full bg-slate-900/70 border border-slate-800/80 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600" />
+              class="w-full bg-slate-900/70 border border-slate-800/80 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600 disabled:opacity-75" />
           </div>
         `;
       }).join('');
@@ -2082,6 +2169,8 @@
         container.innerHTML = `<div class="text-center py-10 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">No active hostile units. Click "+ Add Enemy" or "+ Wave".</div>`;
         return;
       }
+
+      const gmMode = isGmUser();
 
       container.innerHTML = state.enemies.map(enemy => {
         const isDefeated = Number(enemy.currentHp) <= 0;
@@ -2095,11 +2184,13 @@
             <div class="flex items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2 flex-1">
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${getUnitBadgeClasses(enemy.unitType)}">${enemy.unitType.toUpperCase()}</span>
-                <input type="text" value="${escapeHtml(enemy.name)}" onchange="updateEnemy('${enemy.id}', 'name', this.value)" class="bg-transparent border-b border-transparent hover:border-slate-700 focus:border-rose-400 text-sm font-bold text-white focus:outline-none w-full ${isDefeated ? 'line-through text-slate-500' : ''}" />
+                <input type="text" ${gmMode ? '' : 'disabled'} value="${escapeHtml(enemy.name)}" onchange="updateEnemy('${enemy.id}', 'name', this.value)" class="bg-transparent border-b border-transparent ${gmMode ? 'hover:border-slate-700 focus:border-rose-400' : ''} text-sm font-bold text-white focus:outline-none w-full ${isDefeated ? 'line-through text-slate-500' : ''}" />
               </div>
-              <button onclick="removeEnemy('${enemy.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Remove Unit">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-              </button>
+              ${gmMode ? `
+                <button onclick="removeEnemy('${enemy.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Remove Unit">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+              ` : ''}
             </div>
 
             <!-- HP Progress Bar -->
@@ -2111,14 +2202,14 @@
             <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center mb-2">
               <div class="sm:col-span-3">
                 <label class="block text-[10px] text-slate-500 mb-0.5">Unit Type</label>
-                <select onchange="updateEnemy('${enemy.id}', 'unitType', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
+                <select ${gmMode ? '' : 'disabled'} onchange="updateEnemy('${enemy.id}', 'unitType', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500 disabled:opacity-75">
                   ${UNIT_TYPES.map(t => `<option value="${t}" ${enemy.unitType === t ? 'selected' : ''}>${t}</option>`).join('')}
                 </select>
               </div>
 
               <div class="sm:col-span-4">
                 <label class="block text-[10px] text-slate-500 mb-0.5">Specialty</label>
-                <select onchange="updateEnemy('${enemy.id}', 'specialty', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500">
+                <select ${gmMode ? '' : 'disabled'} onchange="updateEnemy('${enemy.id}', 'specialty', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500 disabled:opacity-75">
                   ${SPECIALTIES.map(s => `<option value="${s}" ${enemy.specialty === s ? 'selected' : ''}>${s}</option>`).join('')}
                 </select>
               </div>
@@ -2126,11 +2217,13 @@
               <div class="col-span-2 sm:col-span-5">
                 <label class="block text-[10px] text-slate-500 mb-0.5">Squad HP</label>
                 <div class="flex items-center gap-1">
-                  <button onclick="adjustEnemyHp('${enemy.id}', -2)" class="px-2 py-1 rounded bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold" title="Deal 2 Advantage Damage">-2</button>
-                  <button onclick="adjustEnemyHp('${enemy.id}', -1)" class="px-2 py-1 rounded bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold" title="Deal 1 Base Damage">-1</button>
-                  <input type="number" min="0" value="${enemy.currentHp}" onchange="updateEnemy('${enemy.id}', 'currentHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-white font-bold focus:outline-none focus:border-rose-500" />
+                  ${gmMode ? `
+                    <button onclick="adjustEnemyHp('${enemy.id}', -2)" class="px-2 py-1 rounded bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold" title="Deal 2 Advantage Damage">-2</button>
+                    <button onclick="adjustEnemyHp('${enemy.id}', -1)" class="px-2 py-1 rounded bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold" title="Deal 1 Base Damage">-1</button>
+                  ` : ''}
+                  <input type="number" min="0" ${gmMode ? '' : 'disabled'} value="${enemy.currentHp}" onchange="updateEnemy('${enemy.id}', 'currentHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-white font-bold focus:outline-none focus:border-rose-500 disabled:opacity-80" />
                   <span class="text-slate-600 text-xs">/</span>
-                  <input type="number" min="1" value="${enemy.maxHp}" onchange="updateEnemy('${enemy.id}', 'maxHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-slate-400 focus:outline-none focus:border-rose-500" />
+                  <input type="number" min="1" ${gmMode ? '' : 'disabled'} value="${enemy.maxHp}" onchange="updateEnemy('${enemy.id}', 'maxHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-slate-400 focus:outline-none focus:border-rose-500 disabled:opacity-80" />
                 </div>
               </div>
             </div>
@@ -2143,7 +2236,7 @@
                   : `<span class="text-slate-500">No active 2× player counters</span>`
                 }
               </div>
-              <input type="text" value="${escapeHtml(enemy.note)}" placeholder="Target / Owlbear note..." onchange="updateEnemy('${enemy.id}', 'note', this.value)" class="sm:w-44 bg-slate-900/70 border border-slate-800/80 rounded-lg px-2 py-1 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600" />
+              <input type="text" ${gmMode ? '' : 'disabled'} value="${escapeHtml(enemy.note)}" placeholder="${gmMode ? 'Target / Owlbear note...' : 'No notes'}" onchange="updateEnemy('${enemy.id}', 'note', this.value)" class="sm:w-44 bg-slate-900/70 border border-slate-800/80 rounded-lg px-2 py-1 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600 disabled:opacity-75" />
             </div>
           </div>
         `;
