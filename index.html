@@ -367,6 +367,2839 @@
             <button onclick="spawnReinforcements()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition" title="Spawn max(2, floor(N/2)) enemy units">
               + Wave
             </button>
+            <button onclick="importObrEnemyTokens()" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Import unassigned Owlbear Character tokens as Hostile Forces">
+              <span>↻ Import Map Enemies</span>
+            </button>
+            <button onclick="addEnemy()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span>+ Add Enemy</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="enemies-container" class="space-y-3 flex-1">
+          <!-- Enemy Cards Rendered Here -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Documentation / Field Manual View -->
+  <section id="view-docs" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- Hero Banner -->
+    <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/30 border border-cyan-500/30 rounded-2xl p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-2">GUILD OPERATIONS MANUAL</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Defensive Siege Rules & Console Guide</h2>
+          <p class="text-sm text-slate-300 mt-1.5 max-w-2xl">Everything players and Game Masters need to run coordinated defensive sieges alongside Owlbear Rodeo and Discord.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyPlayerQuickRules()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/50 text-cyan-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Copy a concise player rules summary for Discord">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+            <span>Copy Player Cheat-Sheet</span>
+          </button>
+          <button onclick="switchViewTab('console')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+            Back to Console
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Turn Loop -->
+    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-4">
+      <h3 class="text-base font-bold text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+        1. How a Siege Turn Works
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-mono font-bold text-cyan-400 mb-1">PHASE 1 • BRIEFING</div>
+          <div class="text-sm font-bold text-white mb-1">Check Front & Targets</div>
+          <p class="text-xs text-slate-400 leading-relaxed">The GM posts the current <strong class="text-slate-200">Group DC</strong>, the <strong class="text-amber-300">Active Defensive Zone</strong> under attack, and surviving enemy squads on Owlbear Rodeo.</p>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-mono font-bold text-cyan-400 mb-1">PHASE 2 • ROLL 1D20</div>
+          <div class="text-sm font-bold text-white mb-1">Players Roll & Post RP</div>
+          <p class="text-xs text-slate-400 leading-relaxed">Every active player rolls <code class="text-cyan-300">1d20</code>. Individual rolls determine personal safety & action eligibility, while the <strong class="text-slate-200">sum of all rolls</strong> is compared against the Group DC.</p>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-mono font-bold text-cyan-400 mb-1">PHASE 3 • ACTIONS</div>
+          <div class="text-sm font-bold text-white mb-1">Strike or Save Allies</div>
+          <p class="text-xs text-slate-400 leading-relaxed">Players rolling <strong class="text-emerald-300">11–19</strong> choose to either attack an enemy squad or rescue an ally pinned down on a <strong class="text-rose-300">1–10</strong>. Rolling a <strong class="text-amber-300">Nat 20</strong> unlocks both or double damage!</p>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs font-mono font-bold text-cyan-400 mb-1">PHASE 4 • COUNTER</div>
+          <div class="text-sm font-bold text-white mb-1">Enemy Push & Advance</div>
+          <p class="text-xs text-slate-400 leading-relaxed">Unsaved <strong class="text-rose-300">1–10</strong> players take <code class="text-rose-300">1 DMG</code>. If the Group DC failed, surviving enemies deal <code class="text-amber-300">1 DMG</code> each to the Active Zone.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Individual Roll Tiers & Group DC Outcomes -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Individual 1d20 Tiers -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+          2. Individual 1d20 Roll Rules
+        </h3>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3.5 rounded-xl bg-rose-950/25 border border-rose-500/40">
+            <div class="flex items-center justify-between font-mono font-bold text-rose-300 mb-1">
+              <span>ROLL 1 – 10 • UNDER FIRE (PINNED DOWN)</span>
+              <span>0 DMG DEALT</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">You are caught in heavy crossfire and <strong>cannot deal damage this turn</strong> (even if rescued). If an ally does not save you before the turn ends, you take <strong>1 HP damage</strong>.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-cyan-950/25 border border-cyan-500/40">
+            <div class="flex items-center justify-between font-mono font-bold text-cyan-300 mb-1">
+              <span>ROLL 11 – 19 • COMBAT EFFECTIVE</span>
+              <span>CHOOSE 1 ACTION</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">You hold your footing and contribute to the push. Choose <strong>either</strong>:
+              <br>• <strong>Deal Damage:</strong> Attack an enemy unit (<code class="text-white">1 DMG</code> base, or <code class="text-emerald-300">2 DMG</code> with Specialty advantage).
+              <br>• <strong>Save Ally:</strong> Protect a teammate who rolled 1–10 so they take 0 damage.
+            </p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-amber-950/25 border border-amber-400/50">
+            <div class="flex items-center justify-between font-mono font-bold text-amber-300 mb-1">
+              <span>NATURAL 20 • HEROIC SURGE</span>
+              <span>ENHANCED ACTION</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">Choose <strong>either</strong>:
+              <br>• <strong>Double Damage (2×):</strong> Deal <code class="text-amber-200">2 DMG</code> base or <code class="text-amber-200">4 DMG</code> with Specialty advantage.
+              <br>• <strong>Damage + Save Ally:</strong> Deal regular damage (<code class="text-white">1</code> or <code class="text-emerald-300">2 DMG</code>) <strong>AND</strong> save an ally on the same turn.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Group DC & Combined Arms -->
+      <div class="space-y-6">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-3">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+            3. Group DC & Focus-Fire Math
+          </h3>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-cyan-300">
+            Group DC = (10 × Active Players) + (2 × Surviving Enemies) + Mod
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Every enemy squad destroyed lowers the Group DC by <strong>2 points</strong> for the next round, rewarding coordinated focus fire:</p>
+          <ul class="space-y-2 text-xs text-slate-300">
+            <li class="flex items-start gap-2"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[10px]">SUCCESS</span><span><strong>Roll Sum ≥ DC:</strong> Full offensive damage is applied to targeted enemies and the Active Zone takes <strong>0 DMG</strong>.</span></li>
+            <li class="flex items-start gap-2"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono font-bold text-[10px]">FAILED</span><span><strong>Roll Sum &lt; DC:</strong> 0 offensive damage is dealt, and surviving enemies deal <strong>1 DMG/unit</strong> to the Active Zone.</span></li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-3">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            4. Combined-Arms Matchups
+          </h3>
+          <p class="text-xs text-slate-300">Each player commands a <strong>Unit Type</strong> (Infantry, Vehicle, Air) and carries a <strong>Specialty</strong> that deals <strong>2× base damage</strong> against its matching enemy type:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
+            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-center">
+              <strong>Anti-Infantry</strong><br><span class="text-[11px] text-slate-300">2 DMG vs Infantry</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-center">
+              <strong>Anti-Vehicle</strong><br><span class="text-[11px] text-slate-300">2 DMG vs Vehicle</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-300 text-center">
+              <strong>Anti-Air</strong><br><span class="text-[11px] text-slate-300">2 DMG vs Air</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">Note: Faction / Force / Tech abilities are adjudicated directly by the GM for heroic narrative moments.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guild Rank HP Table & GM Console Tips -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          5. Guild Rank HP Reference
+        </h3>
+        <p class="text-xs text-slate-400">Selecting a player's rank in the roster automatically assigns their starting and maximum HP:</p>
+        <div id="docs-rank-table" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <!-- Populated from GUILD_RANKS -->
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          6. GM Console Controls
+        </h3>
+        <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+          <li><strong class="text-amber-300">Active Zone & Auto-Scale:</strong> Set which zone is currently contested. Use <em>Auto-Scale HP (6×N)</em> to size all zones to your attendance count.</li>
+          <li><strong class="text-rose-300">+ Wave Button:</strong> Spawns <code class="text-slate-200">max(2, floor(N / 2))</code> reinforcement units when a zone falls or on a planned turn milestone.</li>
+          <li><strong class="text-cyan-300">Resolve & Advance Turn:</strong> Automatically applies queued damage, checks unsaved 1–10 players, damages the Active Zone, archives a Discord summary in the <strong>Turn Log</strong> drawer, and clears rolls for the next round.</li>
+          <li><strong class="text-indigo-300">Auto-Save & JSON Backup:</strong> All edits save automatically in your browser. Use <em>Export / Import</em> to prep encounters ahead of event night.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = 'swtor_siege_command_v4';
+
+    const UNIT_TYPES = ['Infantry', 'Vehicle', 'Air'];
+    const SPECIALTIES = ['Anti-Infantry', 'Anti-Vehicle', 'Anti-Air'];
+
+    const GUILD_RANKS = [
+      { rank: 'E1', label: 'E1 - Hopeful / Cadet', hp: 2 },
+      { rank: 'E2', label: 'E2 - Acolyte / Private', hp: 2 },
+      { rank: 'E3', label: 'E3 - Apprentice / Sergeant', hp: 3 },
+      { rank: 'O1', label: 'O1 - Sith Discipe / Lieutenant', hp: 4 },
+      { rank: 'O2', label: 'O2 - Sith Lord / Captain', hp: 4 },
+      { rank: 'O3', label: 'O3 - High Lord / Colonel', hp: 4 },
+      { rank: 'O4', label: 'O4 - Overlord / General', hp: 4 },
+      { rank: 'O5', label: 'O5 - Darth / Governor', hp: 5 },
+      { rank: 'O6', label: 'O6 - Dark Lord / Moff', hp: 5 },
+      { rank: 'O7', label: 'O7 - Dark Council / Grand Moff', hp: 6 },
+      { rank: 'O8', label: 'O8 - Wrath / Supreme Commander', hp: 7 },
+      { rank: 'O9', label: 'O9 - Voice / Grand Vizier', hp: 7 },
+      { rank: 'O10', label: 'O10 - Emperor / Empress', hp: 15 }
+    ];
+
+    const SPECIALTY_TO_TARGET = {
+      'Anti-Infantry': 'Infantry',
+      'Anti-Vehicle': 'Vehicle',
+      'Anti-Air': 'Air'
+    };
+
+    function createId() {
+      return 'id_' + Math.random().toString(36).substring(2, 9);
+    }
+
+    function normalizeName(str) {
+      return String(str || '').replace(/\[DEFEATED\]/gi, '').trim().toLowerCase();
+    }
+
+    function getCleanTokenName(item) {
+      if (!item) return '';
+      const raw = (item.text && item.text.plainText) ? item.text.plainText : (item.name || '');
+      return String(raw).replace(/\[DEFEATED\]/gi, '').trim();
+    }
+
+    const defaultState = {
+      turn: 1,
+      dcModifier: 0,
+      activeZoneId: '',
+      turnLogs: [],
+      zones: [
+        { id: createId(), name: 'Zone 1: Outer Perimeter', currentHp: 30, maxHp: 30, notes: 'Forward barricades & turret emplacements' },
+        { id: createId(), name: 'Zone 2: Courtyard Breach', currentHp: 36, maxHp: 36, notes: 'Reinforced durasteel bulkhead' },
+        { id: createId(), name: 'Zone 3: Command Bunker', currentHp: 45, maxHp: 45, notes: 'Final fallback & shield generator' }
+      ],
+      players: [
+        { id: createId(), name: 'Commander Vane', rank: 'O6', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 5, maxHp: 5, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' },
+        { id: createId(), name: 'Captain Kaelen', rank: 'O3', unitType: 'Vehicle', specialty: 'Anti-Vehicle', currentHp: 4, maxHp: 4, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' },
+        { id: createId(), name: 'Lieutenant Sera', rank: 'O2', unitType: 'Air', specialty: 'Anti-Air', currentHp: 4, maxHp: 4, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' },
+        { id: createId(), name: 'Sergeant Torin', rank: 'E3', unitType: 'Infantry', specialty: 'Anti-Vehicle', currentHp: 3, maxHp: 3, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' },
+        { id: createId(), name: 'Specialist Mira', rank: 'E2', unitType: 'Infantry', specialty: 'Anti-Air', currentHp: 2, maxHp: 2, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' }
+      ],
+      enemies: [
+        { id: createId(), name: 'Assault Squad Alpha', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 4, maxHp: 4, obrTokenId: '', note: 'Advancing on Zone 1' },
+        { id: createId(), name: 'Assault Squad Bravo', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 4, maxHp: 4, obrTokenId: '', note: 'Flanking left' },
+        { id: createId(), name: 'Siege Walker KX-9', unitType: 'Vehicle', specialty: 'Anti-Vehicle', currentHp: 6, maxHp: 6, obrTokenId: '', note: 'Heavy artillery shelling' },
+        { id: createId(), name: 'Armored Carrier', unitType: 'Vehicle', specialty: 'Anti-Infantry', currentHp: 5, maxHp: 5, obrTokenId: '', note: 'Deploying troops' },
+        { id: createId(), name: 'Interceptor Wing', unitType: 'Air', specialty: 'Anti-Air', currentHp: 4, maxHp: 4, obrTokenId: '', note: 'Strafing run' },
+        { id: createId(), name: 'Gunship Raptor', unitType: 'Air', specialty: 'Anti-Vehicle', currentHp: 5, maxHp: 5, obrTokenId: '', note: 'High altitude cover' }
+      ]
+    };
+    defaultState.activeZoneId = defaultState.zones[0].id;
+
+    let state = loadState();
+
+    function ensureActiveZone() {
+      if (!Array.isArray(state.zones) || state.zones.length === 0) {
+        state.activeZoneId = '';
+        return null;
+      }
+      const current = state.zones.find(z => z.id === state.activeZoneId);
+      if (current && Number(current.currentHp) > 0) {
+        return current;
+      }
+      const firstIntact = state.zones.find(z => Number(z.currentHp) > 0);
+      if (firstIntact) {
+        state.activeZoneId = firstIntact.id;
+        return firstIntact;
+      }
+      if (!current) {
+        state.activeZoneId = state.zones[0].id;
+        return state.zones[0];
+      }
+      return current;
+    }
+
+    function autoMatchPlayersToObrTokens(shouldSave = false) {
+      if (!Array.isArray(obrCharacterTokens) || obrCharacterTokens.length === 0) return;
+      const validIds = new Set(obrCharacterTokens.map(t => t.id));
+      let changed = false;
+
+      // Clear stale token IDs first
+      state.players.forEach(p => {
+        if (p.obrTokenId && !validIds.has(p.obrTokenId)) {
+          p.obrTokenId = '';
+          changed = true;
+        }
+      });
+      state.enemies.forEach(e => {
+        if (e.obrTokenId && !validIds.has(e.obrTokenId)) {
+          e.obrTokenId = '';
+          changed = true;
+        }
+      });
+
+      const claimedTokenIds = new Set([
+        ...state.players.map(p => p.obrTokenId).filter(Boolean),
+        ...state.enemies.map(e => e.obrTokenId).filter(Boolean)
+      ]);
+
+      state.players.forEach(p => {
+        if (!p.obrTokenId) {
+          const match = obrCharacterTokens.find(t => !claimedTokenIds.has(t.id) && normalizeName(t.name) === normalizeName(p.name));
+          if (match) {
+            p.obrTokenId = match.id;
+            claimedTokenIds.add(match.id);
+            changed = true;
+          }
+        }
+      });
+
+      state.enemies.forEach(e => {
+        if (!e.obrTokenId) {
+          const match = obrCharacterTokens.find(t => !claimedTokenIds.has(t.id) && normalizeName(t.name) === normalizeName(e.name));
+          if (match) {
+            e.obrTokenId = match.id;
+            claimedTokenIds.add(match.id);
+            changed = true;
+          }
+        }
+      });
+
+      if (changed && shouldSave) {
+        saveState();
+      }
+    }
+
+    // --- Owlbear Rodeo SDK Integration & Room Sync ---
+    const OBR_EXT_META_KEY = 'swtor.siege.console/tokenState';
+    const OBR_ROOM_STATE_KEY = 'swtor.siege.console/roomState';
+    let obrReady = false;
+    let obrSceneReady = false;
+    let obrRole = 'GM';
+    let obrPlayerId = '';
+    let obrPlayerName = '';
+    let obrCharacterTokens = [];
+    let isApplyingRemoteRoomState = false;
+    let roomSyncTimer = null;
+
+    function isGmUser() {
+      return !obrReady || obrRole === 'GM';
+    }
+
+    function canCurrentUserEditPlayer(player) {
+      if (isGmUser()) return true;
+      if (!player) return false;
+      if (obrPlayerId && player.ownerObrPlayerId === obrPlayerId) return true;
+      if (obrPlayerName && normalizeName(player.name) === normalizeName(obrPlayerName)) return true;
+      return false;
+    }
+
+    function claimPlayerEntry(playerId) {
+      if (!obrReady || !obrPlayerId) return;
+      const target = state.players.find(p => p.id === playerId);
+      if (!target) return;
+      state.players.forEach(p => {
+        if (p.ownerObrPlayerId === obrPlayerId && p.id !== playerId) {
+          p.ownerObrPlayerId = '';
+        }
+      });
+      target.ownerObrPlayerId = obrPlayerId;
+      saveState();
+      renderPlayers();
+      showToast(`Claimed ${target.name} as your active unit!`, 'success');
+    }
+
+    function unclaimPlayerEntry(playerId) {
+      const target = state.players.find(p => p.id === playerId);
+      if (!target) return;
+      target.ownerObrPlayerId = '';
+      saveState();
+      renderPlayers();
+      showToast(`Released control of ${target.name}.`, 'info');
+    }
+
+    function syncStateToObrRoom() {
+      if (!obrReady || !window.OBR || !window.OBR.room || isApplyingRemoteRoomState) return;
+      clearTimeout(roomSyncTimer);
+      roomSyncTimer = setTimeout(async () => {
+        try {
+          const payload = JSON.parse(JSON.stringify(state));
+          payload._updatedAt = Date.now();
+          payload._updatedBy = obrPlayerId || 'local';
+          await window.OBR.room.setMetadata({
+            [OBR_ROOM_STATE_KEY]: payload
+          });
+        } catch (err) {
+          console.warn('OBR room metadata sync failed:', err);
+        }
+      }, 120);
+    }
+
+    function applyIncomingRoomState(remoteState) {
+      if (!remoteState || typeof remoteState !== 'object') return;
+      if (!Array.isArray(remoteState.zones) || !Array.isArray(remoteState.players) || !Array.isArray(remoteState.enemies)) return;
+      if (remoteState._updatedBy && obrPlayerId && remoteState._updatedBy === obrPlayerId) return;
+
+      isApplyingRemoteRoomState = true;
+      try {
+        const sanitized = sanitizeLoadedState(remoteState);
+        state = sanitized;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+        renderAll();
+      } finally {
+        isApplyingRemoteRoomState = false;
+      }
+    }
+
+    function applyRolePermissionsToStaticUi() {
+      const gmMode = isGmUser();
+      document.querySelectorAll('[data-gm-only]').forEach(el => {
+        if (gmMode) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const roleBadge = document.getElementById('obr-role-badge');
+      if (roleBadge) {
+        if (!obrReady) {
+          roleBadge.classList.add('hidden');
+          roleBadge.classList.remove('inline-flex');
+        } else if (gmMode) {
+          roleBadge.classList.remove('hidden');
+          roleBadge.classList.add('inline-flex');
+          roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40';
+          roleBadge.textContent = 'GM CONSOLE';
+        } else {
+          roleBadge.classList.remove('hidden');
+          roleBadge.classList.add('inline-flex');
+          roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+          roleBadge.textContent = `PLAYER: ${obrPlayerName || 'OPERATIVE'}`;
+        }
+      }
+
+      const rosterSub = document.getElementById('roster-subtitle');
+      if (rosterSub) {
+        rosterSub.textContent = gmMode
+          ? 'Player names auto-map to Owlbear Character tokens on your active map.'
+          : 'Claim your unit below to roll 1d20, pick targets, save allies, and update your notes live.';
+      }
+    }
+
+    async function refreshObrCharacterTokens() {
+      if (!obrReady || !window.OBR) return;
+      try {
+        obrSceneReady = await window.OBR.scene.isReady();
+        if (!obrSceneReady) {
+          obrCharacterTokens = [];
+          renderPlayers();
+          renderEnemies();
+          return;
+        }
+        const items = await window.OBR.scene.items.getItems(
+          item => item.layer === 'CHARACTER' && item.type === 'IMAGE'
+        );
+        obrCharacterTokens = items.map(item => ({
+          id: item.id,
+          name: getCleanTokenName(item) || 'Unnamed Token',
+          rawLabel: (item.text && item.text.plainText) ? item.text.plainText : ''
+        }));
+        autoMatchPlayersToObrTokens(true);
+        renderPlayers();
+        renderEnemies();
+      } catch (err) {
+        console.warn('OBR token scan skipped:', err);
+      }
+    }
+
+    async function syncUnitDeathStateToObr(unit) {
+      if (!obrReady || !obrSceneReady || !window.OBR || !unit || !unit.obrTokenId) return;
+      const isDead = Number(unit.currentHp) <= 0;
+      try {
+        await window.OBR.scene.items.updateItems([unit.obrTokenId], items => {
+          for (const item of items) {
+            const prevMeta = item.metadata && item.metadata[OBR_EXT_META_KEY];
+            if (isDead) {
+              if (!prevMeta || !prevMeta.isDefeated) {
+                const origOpacity = (item.style && typeof item.style.opacity === 'number') ? item.style.opacity : 1;
+                const origTint = (item.style && item.style.tint) ? item.style.tint : null;
+                const origPlainText = (item.text && typeof item.text.plainText === 'string') ? item.text.plainText : (item.name || unit.name);
+                item.metadata = {
+                  ...(item.metadata || {}),
+                  [OBR_EXT_META_KEY]: {
+                    isDefeated: true,
+                    origOpacity,
+                    origTint,
+                    origPlainText
+                  }
+                };
+              }
+              if (item.style) {
+                item.style.opacity = 0.42;
+                item.style.tint = '#ef4444';
+              }
+              const baseLabel = (item.metadata[OBR_EXT_META_KEY] && item.metadata[OBR_EXT_META_KEY].origPlainText) || getCleanTokenName(item) || unit.name;
+              if (item.text) {
+                item.text.plainText = `${baseLabel} [DEFEATED]`;
+              }
+            } else if (prevMeta && prevMeta.isDefeated) {
+              if (item.style) {
+                item.style.opacity = typeof prevMeta.origOpacity === 'number' ? prevMeta.origOpacity : 1;
+                item.style.tint = prevMeta.origTint || null;
+              }
+              if (item.text && typeof prevMeta.origPlainText === 'string') {
+                item.text.plainText = prevMeta.origPlainText;
+              }
+              const nextMeta = { ...(item.metadata || {}) };
+              delete nextMeta[OBR_EXT_META_KEY];
+              item.metadata = nextMeta;
+            }
+          }
+        });
+      } catch (err) {
+        console.warn('Failed to update OBR token state:', err);
+      }
+    }
+
+    async function importObrCharacterTokens() {
+      if (!obrReady && window.OBR && typeof window.OBR.onReady === 'function') {
+        initOwlbearSdk();
+      }
+      if (!obrReady || !window.OBR) {
+        showToast('Not connected to Owlbear Rodeo yet (check top status badge).', 'warn');
+        return;
+      }
+      await refreshObrCharacterTokens();
+      if (!obrSceneReady) {
+        showToast('Open an active map/scene in Owlbear Rodeo first.', 'warn');
+        return;
+      }
+      const mappedIds = new Set([
+        ...state.players.map(p => p.obrTokenId).filter(Boolean),
+        ...state.enemies.map(e => e.obrTokenId).filter(Boolean)
+      ]);
+      const mappedNames = new Set([
+        ...state.players.map(p => normalizeName(p.name)),
+        ...state.enemies.map(e => normalizeName(e.name))
+      ]);
+      let addedCount = 0;
+
+      obrCharacterTokens.forEach(tok => {
+        const clean = tok.name;
+        if (mappedIds.has(tok.id)) return;
+        const existingPlayerByName = state.players.find(p => !p.obrTokenId && normalizeName(p.name) === normalizeName(clean));
+        if (existingPlayerByName) {
+          existingPlayerByName.obrTokenId = tok.id;
+          mappedIds.add(tok.id);
+          return;
+        }
+        const existingEnemyByName = state.enemies.find(e => !e.obrTokenId && normalizeName(e.name) === normalizeName(clean));
+        if (existingEnemyByName) {
+          existingEnemyByName.obrTokenId = tok.id;
+          mappedIds.add(tok.id);
+          return;
+        }
+        if (!mappedNames.has(normalizeName(clean))) {
+          state.players.push({
+            id: createId(),
+            name: clean,
+            rank: 'E1',
+            unitType: 'Infantry',
+            specialty: 'Anti-Infantry',
+            currentHp: 2,
+            maxHp: 2,
+            roll: '',
+            actionMode: 'attack',
+            nat20Mode: 'double_damage',
+            attackTargetId: '',
+            saveTargetId: '',
+            obrTokenId: tok.id,
+            ownerObrPlayerId: '',
+            note: ''
+          });
+          mappedIds.add(tok.id);
+          mappedNames.add(normalizeName(clean));
+          addedCount++;
+        }
+      });
+
+      saveState();
+      renderAll();
+      if (addedCount > 0) {
+        showToast(`Imported ${addedCount} ally token(s) from map!`, 'success');
+      } else {
+        showToast('All unassigned map tokens are already in the roster.', 'info');
+      }
+    }
+
+    async function importObrEnemyTokens() {
+      if (!obrReady && window.OBR && typeof window.OBR.onReady === 'function') {
+        initOwlbearSdk();
+      }
+      if (!obrReady || !window.OBR) {
+        showToast('Not connected to Owlbear Rodeo yet (check top status badge).', 'warn');
+        return;
+      }
+      await refreshObrCharacterTokens();
+      if (!obrSceneReady) {
+        showToast('Open an active map/scene in Owlbear Rodeo first.', 'warn');
+        return;
+      }
+      const mappedIds = new Set([
+        ...state.players.map(p => p.obrTokenId).filter(Boolean),
+        ...state.enemies.map(e => e.obrTokenId).filter(Boolean)
+      ]);
+      const mappedNames = new Set([
+        ...state.players.map(p => normalizeName(p.name)),
+        ...state.enemies.map(e => normalizeName(e.name))
+      ]);
+      let addedCount = 0;
+
+      obrCharacterTokens.forEach(tok => {
+        const clean = tok.name;
+        if (mappedIds.has(tok.id)) return;
+        const existingEnemyByName = state.enemies.find(e => !e.obrTokenId && normalizeName(e.name) === normalizeName(clean));
+        if (existingEnemyByName) {
+          existingEnemyByName.obrTokenId = tok.id;
+          mappedIds.add(tok.id);
+          return;
+        }
+        if (!mappedNames.has(normalizeName(clean))) {
+          state.enemies.push({
+            id: createId(),
+            name: clean,
+            unitType: 'Infantry',
+            specialty: 'Anti-Infantry',
+            currentHp: 4,
+            maxHp: 4,
+            obrTokenId: tok.id,
+            note: ''
+          });
+          mappedIds.add(tok.id);
+          mappedNames.add(normalizeName(clean));
+          addedCount++;
+        }
+      });
+
+      saveState();
+      renderAll();
+      if (addedCount > 0) {
+        showToast(`Imported ${addedCount} enemy token(s) from map!`, 'success');
+      } else {
+        showToast('All unassigned map tokens are already assigned.', 'info');
+      }
+    }
+
+    async function syncPlayerDeathStateToObr(player) {
+      if (!obrReady || !obrSceneReady || !window.OBR || !player.obrTokenId) return;
+      const isDead = Number(player.currentHp) <= 0;
+      try {
+        await window.OBR.scene.items.updateItems([player.obrTokenId], items => {
+          for (const item of items) {
+            const prevMeta = item.metadata && item.metadata[OBR_EXT_META_KEY];
+            if (isDead) {
+              if (!prevMeta || !prevMeta.isDefeated) {
+                const origOpacity = (item.style && typeof item.style.opacity === 'number') ? item.style.opacity : 1;
+                const origTint = (item.style && item.style.tint) ? item.style.tint : null;
+                const origPlainText = (item.text && typeof item.text.plainText === 'string') ? item.text.plainText : (item.name || player.name);
+                item.metadata = {
+                  ...(item.metadata || {}),
+                  [OBR_EXT_META_KEY]: {
+                    isDefeated: true,
+                    origOpacity,
+                    origTint,
+                    origPlainText
+                  }
+                };
+              }
+              if (item.style) {
+                item.style.opacity = 0.42;
+                item.style.tint = '#ef4444';
+              }
+              const baseLabel = (item.metadata[OBR_EXT_META_KEY] && item.metadata[OBR_EXT_META_KEY].origPlainText) || getCleanTokenName(item) || player.name;
+              if (item.text) {
+                item.text.plainText = `${baseLabel} [DEFEATED]`;
+              }
+            } else if (prevMeta && prevMeta.isDefeated) {
+              if (item.style) {
+                item.style.opacity = typeof prevMeta.origOpacity === 'number' ? prevMeta.origOpacity : 1;
+                item.style.tint = prevMeta.origTint || null;
+              }
+              if (item.text && typeof prevMeta.origPlainText === 'string') {
+                item.text.plainText = prevMeta.origPlainText;
+              }
+              const nextMeta = { ...(item.metadata || {}) };
+              delete nextMeta[OBR_EXT_META_KEY];
+              item.metadata = nextMeta;
+            }
+          }
+        });
+      } catch (err) {
+        console.warn('Failed to update OBR token state:', err);
+      }
+    }
+
+    async function importObrCharacterTokens() {
+      if (!obrReady && window.OBR && typeof window.OBR.onReady === 'function') {
+        initOwlbearSdk();
+      }
+      if (!obrReady || !window.OBR) {
+        showToast('Not connected to Owlbear Rodeo yet (check top status badge).', 'warn');
+        return;
+      }
+      await refreshObrCharacterTokens();
+      if (!obrSceneReady) {
+        showToast('Open an active map/scene in Owlbear Rodeo first.', 'warn');
+        return;
+      }
+      const mappedIds = new Set(state.players.map(p => p.obrTokenId).filter(Boolean));
+      const mappedNames = new Set(state.players.map(p => normalizeName(p.name)));
+      let addedCount = 0;
+
+      obrCharacterTokens.forEach(tok => {
+        const clean = tok.name;
+        if (mappedIds.has(tok.id)) return;
+        const existingByName = state.players.find(p => !p.obrTokenId && normalizeName(p.name) === normalizeName(clean));
+        if (existingByName) {
+          existingByName.obrTokenId = tok.id;
+          mappedIds.add(tok.id);
+          return;
+        }
+        if (!mappedNames.has(normalizeName(clean))) {
+          state.players.push({
+            id: createId(),
+            name: clean,
+            rank: 'E1',
+            unitType: 'Infantry',
+            specialty: 'Anti-Infantry',
+            currentHp: 2,
+            maxHp: 2,
+            roll: '',
+            actionMode: 'attack',
+            nat20Mode: 'double_damage',
+            attackTargetId: '',
+            saveTargetId: '',
+            obrTokenId: tok.id,
+            ownerObrPlayerId: '',
+            note: ''
+          });
+          mappedIds.add(tok.id);
+          mappedNames.add(normalizeName(clean));
+          addedCount++;
+        }
+      });
+
+      saveState();
+      renderAll();
+      if (addedCount > 0) {
+        showToast(`Imported ${addedCount} character token(s) from map!`, 'success');
+      } else {
+        showToast('All map character tokens are already in the roster.', 'info');
+      }
+    }
+
+    function updateObrConnectionBadge() {
+      const badge = document.getElementById('obr-status-badge');
+      const dot = document.getElementById('obr-status-dot');
+      const text = document.getElementById('obr-status-text');
+      if (!badge || !dot || !text) return;
+
+      if (obrReady && obrSceneReady) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = `OBR MAP (${obrCharacterTokens.length} TOKENS)`;
+      } else if (obrReady) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        text.textContent = 'OBR LOBBY (NO MAP)';
+      } else if (window.OBR) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping';
+        text.textContent = 'OBR HANDSHAKE...';
+      } else if (window.__obrLoadError) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/40 cursor-help';
+        badge.title = window.__obrLoadError;
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+        const isStandalone = window.self === window.top;
+        text.textContent = isStandalone ? 'NOT IN OBR IFRAME' : 'SDK BLOCKED';
+      }
+    }
+
+    let obrSdkInitialized = false;
+    function initOwlbearSdk() {
+      updateObrConnectionBadge();
+      if (obrSdkInitialized) return;
+      if (!window.OBR || typeof window.OBR.onReady !== 'function') return;
+      obrSdkInitialized = true;
+      window.OBR.onReady(async () => {
+        obrReady = true;
+        try {
+          obrRole = await window.OBR.player.getRole();
+          obrPlayerId = await window.OBR.player.getId();
+          obrPlayerName = await window.OBR.player.getName();
+        } catch (err) {
+          console.warn('OBR player info fallback:', err);
+        }
+
+        try {
+          const roomMeta = await window.OBR.room.getMetadata();
+          if (roomMeta && roomMeta[OBR_ROOM_STATE_KEY]) {
+            applyIncomingRoomState(roomMeta[OBR_ROOM_STATE_KEY]);
+          } else if (obrRole === 'GM') {
+            syncStateToObrRoom();
+          }
+        } catch (err) {
+          console.warn('OBR room metadata read skipped:', err);
+        }
+
+        await refreshObrCharacterTokens();
+        updateObrConnectionBadge();
+        applyRolePermissionsToStaticUi();
+        renderAll();
+
+        window.OBR.player.onChange(playerInfo => {
+          if (playerInfo.role) obrRole = playerInfo.role;
+          if (playerInfo.name) obrPlayerName = playerInfo.name;
+          applyRolePermissionsToStaticUi();
+          renderAll();
+        });
+
+        window.OBR.room.onMetadataChange(meta => {
+          if (meta && meta[OBR_ROOM_STATE_KEY]) {
+            applyIncomingRoomState(meta[OBR_ROOM_STATE_KEY]);
+          }
+        });
+
+        window.OBR.scene.onReadyChange(async isReady => {
+          obrSceneReady = isReady;
+          await refreshObrCharacterTokens();
+          updateObrConnectionBadge();
+        });
+
+        window.OBR.scene.items.onChange(async items => {
+          obrSceneReady = true;
+          obrCharacterTokens = items
+            .filter(item => item.layer === 'CHARACTER' && item.type === 'IMAGE')
+            .map(item => ({
+              id: item.id,
+              name: getCleanTokenName(item) || 'Unnamed Token',
+              rawLabel: (item.text && item.text.plainText) ? item.text.plainText : ''
+            }));
+          if (isGmUser()) {
+            autoMatchPlayersToObrTokens(true);
+          }
+          updateObrConnectionBadge();
+          renderPlayers();
+          renderEnemies();
+        });
+      });
+    }
+
+    function sanitizeLoadedState(parsed) {
+      if (!Array.isArray(parsed.turnLogs)) {
+        parsed.turnLogs = [];
+      }
+      if (typeof parsed.activeZoneId === 'undefined') {
+        parsed.activeZoneId = parsed.zones.length > 0 ? parsed.zones[0].id : '';
+      }
+      parsed.players.forEach(p => {
+        if (typeof p.rank === 'undefined') p.rank = '';
+        if (typeof p.obrTokenId === 'undefined') p.obrTokenId = '';
+        if (typeof p.ownerObrPlayerId === 'undefined') p.ownerObrPlayerId = '';
+        if (!UNIT_TYPES.includes(p.unitType)) p.unitType = 'Infantry';
+        if (!SPECIALTIES.includes(p.specialty)) p.specialty = 'Anti-Infantry';
+        if (!p.actionMode) p.actionMode = 'attack';
+        if (!p.nat20Mode) p.nat20Mode = 'double_damage';
+        if (typeof p.attackTargetId === 'undefined') p.attackTargetId = '';
+        if (typeof p.saveTargetId === 'undefined') p.saveTargetId = '';
+        const r = Number(p.roll);
+        if (p.roll !== '' && p.roll !== null && !isNaN(r) && r >= 1 && r <= 10) {
+          p.attackTargetId = '';
+          p.saveTargetId = '';
+          p.actionMode = 'attack';
+        }
+      });
+      parsed.enemies.forEach(e => {
+        if (typeof e.obrTokenId === 'undefined') e.obrTokenId = '';
+        if (!UNIT_TYPES.includes(e.unitType)) e.unitType = 'Infantry';
+        if (!SPECIALTIES.includes(e.specialty)) e.specialty = 'Anti-Infantry';
+      });
+      return parsed;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        if (!parsed.zones || !parsed.players || !parsed.enemies) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+        return sanitizeLoadedState(parsed);
+      } catch (e) {
+        console.error('Failed to load saved state:', e);
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+      syncStateToObrRoom();
+    }
+
+    // --- UI Feedback Helpers ---
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const iconEl = document.getElementById('toast-icon');
+      msgEl.textContent = message;
+
+      if (type === 'success') {
+        iconEl.className = 'text-emerald-400';
+      } else if (type === 'warn') {
+        iconEl.className = 'text-amber-400';
+      } else {
+        iconEl.className = 'text-cyan-400';
+      }
+
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    function showConfirm(title, text, onAccept) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-text').textContent = text;
+      const acceptBtn = document.getElementById('confirm-accept-btn');
+
+      const newBtn = acceptBtn.cloneNode(true);
+      acceptBtn.parentNode.replaceChild(newBtn, acceptBtn);
+      newBtn.addEventListener('click', () => {
+        closeConfirmModal();
+        onAccept();
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // --- Math & Combat Logic ---
+    function getMetrics() {
+      const totalPlayers = state.players.length;
+      const activePlayers = state.players.filter(p => Number(p.currentHp) > 0);
+      const n = activePlayers.length;
+
+      const totalEnemies = state.enemies.length;
+      const activeEnemies = state.enemies.filter(e => Number(e.currentHp) > 0);
+      const uAlive = activeEnemies.length;
+
+      const totalZones = state.zones.length;
+      const intactZones = state.zones.filter(z => Number(z.currentHp) > 0).length;
+
+      const mod = Number(state.dcModifier) || 0;
+      const baseDc = (10 * n) + (2 * uAlive);
+      const finalDc = Math.max(0, baseDc + mod);
+
+      let rollSum = 0;
+      let rollsEntered = 0;
+      activePlayers.forEach(p => {
+        const val = p.roll;
+        if (val !== '' && val !== null && !isNaN(Number(val))) {
+          rollSum += Number(val);
+          rollsEntered++;
+        }
+      });
+
+      const avgNeeded = n > 0 ? (finalDc / n).toFixed(1) : '0.0';
+      const margin = rollSum - finalDc;
+
+      return {
+        totalPlayers,
+        n,
+        totalEnemies,
+        uAlive,
+        totalZones,
+        intactZones,
+        mod,
+        baseDc,
+        finalDc,
+        rollSum,
+        rollsEntered,
+        avgNeeded,
+        margin
+      };
+    }
+
+    function hasAdvantage(attackerSpecialty, defenderType) {
+      return SPECIALTY_TO_TARGET[attackerSpecialty] === defenderType;
+    }
+
+    function isPlayerAtRisk(player) {
+      if (Number(player.currentHp) <= 0) return false;
+      if (player.roll === '' || player.roll === null || isNaN(Number(player.roll))) return false;
+      const r = Number(player.roll);
+      return r >= 1 && r <= 10;
+    }
+
+    function isPlayerNat20(player) {
+      if (Number(player.currentHp) <= 0) return false;
+      if (player.roll === '' || player.roll === null || isNaN(Number(player.roll))) return false;
+      return Number(player.roll) === 20;
+    }
+
+    function getPlayerPlannedDamage(player, targetEnemy) {
+      if (!targetEnemy || isPlayerAtRisk(player)) return 0;
+      const baseDmg = hasAdvantage(player.specialty, targetEnemy.unitType) ? 2 : 1;
+      if (isPlayerNat20(player) && player.nat20Mode !== 'damage_and_save') {
+        return baseDmg * 2;
+      }
+      return baseDmg;
+    }
+
+    function getSaviorsForPlayer(playerId) {
+      return state.players.filter(p => {
+        if (isPlayerAtRisk(p)) return false;
+        if (!p.saveTargetId || p.saveTargetId !== playerId) return false;
+        if (isPlayerNat20(p)) {
+          return p.nat20Mode === 'damage_and_save';
+        }
+        return p.actionMode === 'save';
+      });
+    }
+
+    function getUnitBadgeClasses(type) {
+      if (type === 'Infantry') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      if (type === 'Vehicle') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+    }
+
+    // --- Discord Report Builder & Turn Advancement ---
+    function buildDiscordTurnReport(extraResolutionNotes = []) {
+      const m = getMetrics();
+      const lines = [
+        `**⚔️ SIEGE STATUS — TURN ${state.turn}**`,
+        `**Group DC:** \`${m.finalDc}\` | **Current Group Roll:** \`${m.rollSum}\` (${m.rollsEntered}/${m.n} rolled)`,
+        ''
+      ];
+
+      if (extraResolutionNotes.length > 0) {
+        lines.push(`**📋 Turn Resolution:**`);
+        extraResolutionNotes.forEach(note => lines.push(`• ${note}`));
+        lines.push('');
+      }
+
+      lines.push(`**🛡️ Defensive Zones:**`);
+      const activeZone = ensureActiveZone();
+      state.zones.forEach(z => {
+        const status = Number(z.currentHp) <= 0 ? ' [BREACHED]' : (activeZone && activeZone.id === z.id ? ' [ACTIVE FRONT]' : '');
+        lines.push(`• **${z.name}:** \`${z.currentHp}/${z.maxHp} HP\`${status}`);
+      });
+
+      lines.push('', `**🎯 Active Enemy Units (${m.uAlive} remaining):**`);
+      state.enemies.forEach(e => {
+        if (Number(e.currentHp) > 0) {
+          lines.push(`• **${e.name}** [${e.unitType} | ${e.specialty}] — \`${e.currentHp}/${e.maxHp} HP\``);
+        }
+      });
+      if (m.uAlive === 0) lines.push(`• *All enemy units neutralized!*`);
+
+      lines.push('', `**🎖️ Player Roster (${m.n} active):**`);
+      state.players.forEach(p => {
+        const atRisk = isPlayerAtRisk(p);
+        const nat20 = isPlayerNat20(p);
+        const saviors = getSaviorsForPlayer(p.id);
+        const statusTags = [];
+
+        if (atRisk) {
+          statusTags.push(saviors.length > 0 ? `SAVED by ${saviors.map(s => s.name).join(', ')}` : `⚠️ AT RISK (1–10)`);
+          statusTags.push(`Action: Suppressed (No Damage)`);
+        } else {
+          if (saviors.length > 0) {
+            statusTags.push(`Covered by ${saviors.map(s => s.name).join(', ')}`);
+          }
+
+          if (nat20) {
+            const enemyTarget = p.attackTargetId ? state.enemies.find(enm => enm.id === p.attackTargetId) : null;
+            if (p.nat20Mode === 'damage_and_save') {
+              const allyTarget = p.saveTargetId ? state.players.find(ally => ally.id === p.saveTargetId) : null;
+              const dmg = enemyTarget ? getPlayerPlannedDamage(p, enemyTarget) : null;
+              const atkStr = enemyTarget ? `Attack ${enemyTarget.name} (${dmg} DMG)` : `Regular Damage`;
+              const saveStr = allyTarget ? `Save ${allyTarget.name}` : `Save Ally`;
+              statusTags.push(`Action: ${atkStr} + ${saveStr}`);
+            } else {
+              const dmg = enemyTarget ? getPlayerPlannedDamage(p, enemyTarget) : null;
+              statusTags.push(enemyTarget ? `Action: Double Damage ${enemyTarget.name} (${dmg} DMG)` : `Action: Double Damage (2×)`);
+            }
+          } else if (p.actionMode === 'save') {
+            const target = p.saveTargetId ? state.players.find(ally => ally.id === p.saveTargetId) : null;
+            statusTags.push(target ? `Action: Save ${target.name}` : `Action: Save Ally`);
+          } else {
+            const enemyTarget = p.attackTargetId ? state.enemies.find(enm => enm.id === p.attackTargetId) : null;
+            if (enemyTarget) {
+              const dmg = getPlayerPlannedDamage(p, enemyTarget);
+              statusTags.push(`Action: Attack ${enemyTarget.name} (${dmg} DMG)`);
+            } else {
+              statusTags.push(`Action: Deal Damage`);
+            }
+          }
+        }
+
+        const rollStr = (p.roll !== '' && p.roll !== null && !isNaN(Number(p.roll))) ? ` | Roll: \`${p.roll}\`` : '';
+        const rankStr = p.rank ? `${p.rank} | ` : '';
+        lines.push(`• **${p.name}** [${rankStr}${p.unitType} | ${p.specialty}] — \`${p.currentHp}/${p.maxHp} HP\`${rollStr} (${statusTags.join(' • ')})`);
+      });
+
+      return lines.join('\n');
+    }
+
+    function nextTurn() {
+      const m = getMetrics();
+      const finishedTurn = Number(state.turn) || 1;
+      const resolutionNotes = [];
+
+      // 1. Determine Group DC success or failure (binary pass/fail)
+      let groupSucceeded = true;
+      if (m.rollsEntered > 0) {
+        if (m.margin >= 0) {
+          groupSucceeded = true;
+          resolutionNotes.push(`Group Check **Succeeded** (${m.rollSum} vs DC ${m.finalDc}): Full offensive damage applied & Active Zone held (0 DMG).`);
+        } else {
+          groupSucceeded = false;
+          resolutionNotes.push(`Group Check **Failed** (${m.rollSum} vs DC ${m.finalDc}): 0 offensive damage dealt; surviving enemies push the Active Zone.`);
+        }
+      } else {
+        resolutionNotes.push(`No group dice total entered — resolved queued attacks at full value.`);
+      }
+
+      // 2. Resolve queued player attacks against targeted enemies (players rolling 1–10 cannot deal damage)
+      const damageByEnemyId = {};
+      if (groupSucceeded) {
+        state.players.forEach(p => {
+          if (Number(p.currentHp) <= 0 || isPlayerAtRisk(p)) return;
+          const canAttack = isPlayerNat20(p) || p.actionMode !== 'save';
+          if (canAttack && p.attackTargetId) {
+            const targetEnemy = state.enemies.find(e => e.id === p.attackTargetId);
+            if (targetEnemy && Number(targetEnemy.currentHp) > 0) {
+              const appliedDmg = getPlayerPlannedDamage(p, targetEnemy);
+              if (appliedDmg > 0) {
+                damageByEnemyId[targetEnemy.id] = (damageByEnemyId[targetEnemy.id] || 0) + appliedDmg;
+              }
+            }
+          }
+        });
+      }
+
+      Object.entries(damageByEnemyId).forEach(([enemyId, dmg]) => {
+        const enemy = state.enemies.find(e => e.id === enemyId);
+        if (enemy) {
+          const prevHp = Number(enemy.currentHp);
+          enemy.currentHp = Math.max(0, prevHp - dmg);
+          const defeatedTag = enemy.currentHp === 0 && prevHp > 0 ? ' **[DESTROYED]**' : '';
+          resolutionNotes.push(`**${enemy.name}** took \`${dmg} DMG\` (\`${prevHp} → ${enemy.currentHp} HP\`)${defeatedTag}.`);
+          if (enemy.currentHp === 0) {
+            syncUnitDeathStateToObr(enemy);
+          }
+        }
+      });
+
+      // 3. Resolve at-risk players (1–10) who were not saved by an ally
+      state.players.forEach(p => {
+        if (Number(p.currentHp) <= 0) return;
+        if (isPlayerAtRisk(p)) {
+          const saviors = getSaviorsForPlayer(p.id);
+          if (saviors.length > 0) {
+            resolutionNotes.push(`**${p.name}** (Roll \`${p.roll}\`) was **SAVED** by ${saviors.map(s => `**${s.name}**`).join(', ')} (took 0 DMG; suppressed from dealing damage).`);
+          } else {
+            const prevHp = Number(p.currentHp);
+            p.currentHp = Math.max(0, prevHp - 1);
+            resolutionNotes.push(`**${p.name}** (Roll \`${p.roll}\`) was **UNSAVED** under fire and took \`1 DMG\` (\`${prevHp} → ${p.currentHp} HP\`).`);
+            if (p.currentHp === 0) {
+              syncUnitDeathStateToObr(p);
+            }
+          }
+        }
+      });
+
+      // 4. Surviving enemy units damage the Active Defensive Zone ONLY if the Group DC failed
+      const survivingEnemies = state.enemies.filter(e => Number(e.currentHp) > 0);
+      const activeZone = ensureActiveZone();
+      if (!groupSucceeded && survivingEnemies.length > 0 && activeZone) {
+        const dmgPerEnemy = 1;
+        const totalZoneDmg = survivingEnemies.length * dmgPerEnemy;
+        const prevZoneHp = Number(activeZone.currentHp);
+        activeZone.currentHp = Math.max(0, prevZoneHp - totalZoneDmg);
+        const breachedTag = activeZone.currentHp === 0 && prevZoneHp > 0 ? ' **[ZONE BREACHED]**' : '';
+        resolutionNotes.push(
+          `**${activeZone.name}** took \`${totalZoneDmg} DMG\` from ${survivingEnemies.length} surviving enemy unit(s) (\`${dmgPerEnemy} DMG/unit\`, \`${prevZoneHp} → ${activeZone.currentHp} HP\`)${breachedTag}.`
+        );
+        if (activeZone.currentHp === 0) {
+          const nextIntact = state.zones.find(z => Number(z.currentHp) > 0);
+          if (nextIntact) {
+            state.activeZoneId = nextIntact.id;
+            resolutionNotes.push(`Defense line fell back to **${nextIntact.name}**!`);
+          }
+        }
+      }
+
+      // 5. Generate Discord export report for the completed turn and archive in Turn Log
+      const discordReport = buildDiscordTurnReport(resolutionNotes);
+      if (!Array.isArray(state.turnLogs)) state.turnLogs = [];
+      state.turnLogs.unshift({
+        id: createId(),
+        turn: finishedTurn,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        report: discordReport
+      });
+
+      // 6. Advance turn counter and reset rolls & actions for the new turn
+      state.turn = finishedTurn + 1;
+      state.players.forEach(p => {
+        p.roll = '';
+        p.actionMode = 'attack';
+        p.nat20Mode = 'double_damage';
+        p.attackTargetId = '';
+        p.saveTargetId = '';
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Turn ${finishedTurn} resolved & logged! Now on Turn ${state.turn}.`, 'success');
+    }
+
+    function toggleTurnLogDrawer(open) {
+      const drawer = document.getElementById('turn-log-drawer');
+      const backdrop = document.getElementById('turn-log-backdrop');
+      if (open) {
+        renderTurnLogs();
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function renderTurnLogs() {
+      const list = document.getElementById('turn-log-list');
+      const badge = document.getElementById('turn-log-badge');
+      const logs = Array.isArray(state.turnLogs) ? state.turnLogs : [];
+      if (badge) badge.textContent = logs.length;
+      if (!list) return;
+
+      if (logs.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-12 px-4 border border-dashed border-slate-800 rounded-2xl text-slate-500 text-xs">
+            No turns logged yet.<br>Click <span class="text-cyan-400 font-semibold">Resolve & Advance to Next Turn</span> below the player roster to archive a turn's Discord report here.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = logs.map(entry => `
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">TURN ${entry.turn}</span>
+              <span class="text-[11px] font-mono text-slate-500">${escapeHtml(entry.timestamp || '')}</span>
+            </div>
+            <button onclick="copySingleTurnLog('${entry.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-300 text-[11px] font-semibold transition">
+              Copy Turn
+            </button>
+          </div>
+          <pre class="text-[11px] font-mono text-slate-300 whitespace-pre-wrap break-words bg-slate-900/70 border border-slate-800/80 rounded-lg p-2.5 leading-relaxed">${escapeHtml(entry.report)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('Failed to copy text.', 'warn');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copySingleTurnLog(id) {
+      const entry = (state.turnLogs || []).find(l => l.id === id);
+      if (!entry) return;
+      copyTextToClipboard(entry.report, `Copied Turn ${entry.turn} report!`);
+    }
+
+    function copyAllTurnLogs() {
+      const logs = state.turnLogs || [];
+      if (logs.length === 0) {
+        showToast('Turn log is currently empty.', 'warn');
+        return;
+      }
+      const chronological = [...logs].reverse().map(l => l.report).join('\n\n────────────────────────\n\n');
+      copyTextToClipboard(chronological, `Copied all ${logs.length} turn report(s)!`);
+    }
+
+    function clearTurnLogs() {
+      if (!state.turnLogs || state.turnLogs.length === 0) return;
+      showConfirm('Clear Turn Log', 'Delete all archived turn reports from the side log?', () => {
+        state.turnLogs = [];
+        saveState();
+        renderTurnLogs();
+        showToast('Turn log cleared.', 'info');
+      });
+    }
+
+    // --- State Mutators ---
+    function changeTurn(delta) {
+      state.turn = Math.max(1, (Number(state.turn) || 1) + delta);
+      saveState();
+      renderSummary();
+    }
+
+    function updateDcModifier(val) {
+      state.dcModifier = parseInt(val, 10) || 0;
+      saveState();
+      renderSummary();
+    }
+
+    function clearTurnRolls() {
+      state.players.forEach(p => {
+        p.roll = '';
+        p.actionMode = 'attack';
+        p.nat20Mode = 'double_damage';
+        p.attackTargetId = '';
+        p.saveTargetId = '';
+      });
+      saveState();
+      renderAll();
+      showToast('Cleared turn rolls and actions.', 'info');
+    }
+
+    // Zones
+    function setActiveZone(id) {
+      state.activeZoneId = id;
+      saveState();
+      renderSummary();
+      renderZones();
+    }
+
+    function addZone() {
+      const m = getMetrics();
+      const defaultHp = Math.max(12, m.n * 6);
+      const index = state.zones.length + 1;
+      const newZone = {
+        id: createId(),
+        name: `Zone ${index}: Sector ${String.fromCharCode(64 + index)}`,
+        currentHp: defaultHp,
+        maxHp: defaultHp,
+        notes: ''
+      };
+      state.zones.push(newZone);
+      if (!state.activeZoneId) {
+        state.activeZoneId = newZone.id;
+      }
+      saveState();
+      renderAll();
+      showToast('Added new defensive zone.', 'success');
+    }
+
+    function removeZone(id) {
+      showConfirm('Remove Defensive Zone', 'Delete this defensive zone from the battlefield?', () => {
+        state.zones = state.zones.filter(z => z.id !== id);
+        if (state.activeZoneId === id) {
+          ensureActiveZone();
+        }
+        saveState();
+        renderAll();
+        showToast('Defensive zone removed.', 'warn');
+      });
+    }
+
+    function updateZone(id, field, value) {
+      const zone = state.zones.find(z => z.id === id);
+      if (!zone) return;
+      if (field === 'currentHp' || field === 'maxHp') {
+        const num = Math.max(0, parseInt(value, 10) || 0);
+        zone[field] = num;
+        if (field === 'maxHp' && zone.currentHp > num) {
+          zone.currentHp = num;
+        }
+      } else {
+        zone[field] = value;
+      }
+      saveState();
+      renderSummary();
+      renderZones();
+    }
+
+    function adjustZoneHp(id, delta) {
+      const zone = state.zones.find(z => z.id === id);
+      if (!zone) return;
+      zone.currentHp = Math.min(zone.maxHp, Math.max(0, (Number(zone.currentHp) || 0) + delta));
+      saveState();
+      renderSummary();
+      renderZones();
+    }
+
+    function scaleZonesToFormula() {
+      const m = getMetrics();
+      if (m.n === 0) {
+        showToast('Add active players first to scale zone HP.', 'warn');
+        return;
+      }
+      const scaledHp = m.n * 6;
+      state.zones.forEach(z => {
+        z.maxHp = scaledHp;
+        z.currentHp = scaledHp;
+      });
+      saveState();
+      renderAll();
+      showToast(`Scaled all zones to ${scaledHp} HP (6 × ${m.n} players).`, 'success');
+    }
+
+    // Players
+    function addPlayer() {
+      const count = state.players.length + 1;
+      const newPlayer = {
+        id: createId(),
+        name: `Operative ${count}`,
+        rank: 'E1',
+        unitType: 'Infantry',
+        specialty: 'Anti-Infantry',
+        currentHp: 2,
+        maxHp: 2,
+        roll: '',
+        actionMode: 'attack',
+        nat20Mode: 'double_damage',
+        attackTargetId: '',
+        saveTargetId: '',
+        obrTokenId: '',
+        note: ''
+      };
+      state.players.push(newPlayer);
+      autoMatchPlayersToObrTokens(false);
+      saveState();
+      renderAll();
+      showToast('Added player to roster.', 'success');
+    }
+
+    function removePlayer(id) {
+      state.players = state.players.filter(p => p.id !== id);
+      state.players.forEach(p => {
+        if (p.saveTargetId === id) p.saveTargetId = '';
+      });
+      saveState();
+      renderAll();
+      showToast('Player removed.', 'warn');
+    }
+
+    function updatePlayer(id, field, value) {
+      const player = state.players.find(p => p.id === id);
+      if (!player) return;
+
+      if (field === 'rank') {
+        player.rank = value;
+        const rankEntry = GUILD_RANKS.find(r => r.rank === value);
+        if (rankEntry) {
+          player.maxHp = rankEntry.hp;
+          player.currentHp = rankEntry.hp;
+        }
+        saveState();
+        renderSummary();
+        renderPlayers();
+        renderEnemies();
+        syncUnitDeathStateToObr(player);
+      } else if (field === 'currentHp' || field === 'maxHp') {
+        const num = Math.max(0, parseInt(value, 10) || 0);
+        player[field] = num;
+        if (field === 'maxHp' && player.currentHp > num) {
+          player.currentHp = num;
+        }
+        saveState();
+        renderSummary();
+        renderPlayers();
+        renderEnemies();
+        syncUnitDeathStateToObr(player);
+      } else if (field === 'roll') {
+        const wasNat20 = isPlayerNat20(player);
+        player.roll = value === '' ? '' : parseInt(value, 10);
+        const nowNat20 = isPlayerNat20(player);
+        if (isPlayerAtRisk(player)) {
+          player.attackTargetId = '';
+          player.saveTargetId = '';
+          player.actionMode = 'attack';
+        } else if (wasNat20 && !nowNat20 && player.actionMode !== 'save') {
+          player.saveTargetId = '';
+        }
+        saveState();
+        renderSummary();
+        renderPlayers();
+      } else if (field === 'attackTargetId') {
+        player.attackTargetId = value;
+        saveState();
+        renderPlayers();
+      } else if (field === 'nat20Mode') {
+        player.nat20Mode = value;
+        if (value === 'damage_and_save') {
+          if (!player.saveTargetId) {
+            const atRiskAlly = state.players.find(ally => ally.id !== id && isPlayerAtRisk(ally));
+            const fallbackAlly = state.players.find(ally => ally.id !== id && Number(ally.currentHp) > 0);
+            player.saveTargetId = atRiskAlly ? atRiskAlly.id : (fallbackAlly ? fallbackAlly.id : '');
+          }
+        } else {
+          player.saveTargetId = '';
+        }
+        saveState();
+        renderPlayers();
+        renderEnemies();
+      } else if (field === 'actionMode') {
+        if (isPlayerAtRisk(player)) return;
+        player.actionMode = value;
+        if (value === 'save') {
+          player.attackTargetId = '';
+          if (!player.saveTargetId) {
+            const atRiskAlly = state.players.find(ally => ally.id !== id && isPlayerAtRisk(ally));
+            const fallbackAlly = state.players.find(ally => ally.id !== id && Number(ally.currentHp) > 0);
+            player.saveTargetId = atRiskAlly ? atRiskAlly.id : (fallbackAlly ? fallbackAlly.id : '');
+          }
+        } else {
+          player.saveTargetId = '';
+        }
+        saveState();
+        renderPlayers();
+        renderEnemies();
+      } else if (field === 'saveTargetId') {
+        player.saveTargetId = value;
+        saveState();
+        renderPlayers();
+      } else if (field === 'specialty') {
+        player[field] = value;
+        saveState();
+        renderPlayers();
+        renderEnemies();
+      } else if (field === 'obrTokenId') {
+        if (value) {
+          state.players.forEach(p => { if (p.id !== id && p.obrTokenId === value) p.obrTokenId = ''; });
+          state.enemies.forEach(e => { if (e.obrTokenId === value) e.obrTokenId = ''; });
+        }
+        player.obrTokenId = value;
+        saveState();
+        renderPlayers();
+        renderEnemies();
+        syncUnitDeathStateToObr(player);
+        if (value) showToast(`Linked ${player.name} to map token.`, 'success');
+      } else {
+        player[field] = value;
+        if (field === 'name') {
+          player.obrTokenId = '';
+          autoMatchPlayersToObrTokens(false);
+          syncUnitDeathStateToObr(player);
+        }
+        saveState();
+        if (field === 'name') {
+          renderPlayers();
+          renderEnemies();
+        }
+      }
+    }
+
+    function adjustPlayerHp(id, delta) {
+      const player = state.players.find(p => p.id === id);
+      if (!player) return;
+      player.currentHp = Math.min(player.maxHp, Math.max(0, (Number(player.currentHp) || 0) + delta));
+      saveState();
+      renderSummary();
+      renderPlayers();
+      renderEnemies();
+      syncUnitDeathStateToObr(player);
+    }
+
+    function movePlayerToEnemies(id) {
+      const idx = state.players.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const [player] = state.players.splice(idx, 1);
+      state.players.forEach(p => {
+        if (p.saveTargetId === id) p.saveTargetId = '';
+      });
+      const movedEnemy = {
+        id: createId(),
+        name: player.name,
+        unitType: player.unitType || 'Infantry',
+        specialty: player.specialty || 'Anti-Infantry',
+        currentHp: Math.max(4, Number(player.maxHp) || 4),
+        maxHp: Math.max(4, Number(player.maxHp) || 4),
+        obrTokenId: player.obrTokenId || '',
+        note: player.note || ''
+      };
+      state.enemies.push(movedEnemy);
+      saveState();
+      renderAll();
+      syncUnitDeathStateToObr(movedEnemy);
+      showToast(`Moved ${movedEnemy.name} to Hostile Forces!`, 'info');
+    }
+
+    function moveEnemyToPlayers(id) {
+      const idx = state.enemies.findIndex(e => e.id === id);
+      if (idx === -1) return;
+      const [enemy] = state.enemies.splice(idx, 1);
+      state.players.forEach(p => {
+        if (p.attackTargetId === id) p.attackTargetId = '';
+      });
+      const movedPlayer = {
+        id: createId(),
+        name: enemy.name,
+        rank: 'E1',
+        unitType: enemy.unitType || 'Infantry',
+        specialty: enemy.specialty || 'Anti-Infantry',
+        currentHp: 2,
+        maxHp: 2,
+        roll: '',
+        actionMode: 'attack',
+        nat20Mode: 'double_damage',
+        attackTargetId: '',
+        saveTargetId: '',
+        obrTokenId: enemy.obrTokenId || '',
+        ownerObrPlayerId: '',
+        note: enemy.note || ''
+      };
+      state.players.push(movedPlayer);
+      saveState();
+      renderAll();
+      syncUnitDeathStateToObr(movedPlayer);
+      showToast(`Moved ${movedPlayer.name} to Player Roster!`, 'info');
+    }
+
+    // Enemies
+    function addEnemy() {
+      const count = state.enemies.length + 1;
+      state.enemies.push({
+        id: createId(),
+        name: `Hostile Unit ${count}`,
+        unitType: 'Infantry',
+        specialty: 'Anti-Infantry',
+        currentHp: 4,
+        maxHp: 4,
+        obrTokenId: '',
+        note: ''
+      });
+      autoMatchPlayersToObrTokens(false);
+      saveState();
+      renderAll();
+      showToast('Added hostile unit.', 'success');
+    }
+
+    function spawnReinforcements() {
+      const m = getMetrics();
+      const waveCount = Math.max(2, Math.floor(m.n / 2));
+      const templates = [
+        { name: 'Reinforcement Squad', unitType: 'Infantry', specialty: 'Anti-Infantry', hp: 4 },
+        { name: 'Heavy Skiff', unitType: 'Vehicle', specialty: 'Anti-Vehicle', hp: 5 },
+        { name: 'Strike Fighter', unitType: 'Air', specialty: 'Anti-Air', hp: 4 }
+      ];
+
+      for (let i = 0; i < waveCount; i++) {
+        const tpl = templates[(state.enemies.length + i) % templates.length];
+        state.enemies.push({
+          id: createId(),
+          name: `${tpl.name} #${state.enemies.length + 1}`,
+          unitType: tpl.unitType,
+          specialty: tpl.specialty,
+          currentHp: tpl.hp,
+          maxHp: tpl.hp,
+          obrTokenId: '',
+          note: `Turn ${state.turn} reinforcement`
+        });
+      }
+      saveState();
+      renderAll();
+      showToast(`Spawned ${waveCount} reinforcement unit(s)!`, 'warn');
+    }
+
+    function removeEnemy(id) {
+      state.enemies = state.enemies.filter(e => e.id !== id);
+      state.players.forEach(p => {
+        if (p.attackTargetId === id) p.attackTargetId = '';
+      });
+      saveState();
+      renderAll();
+      showToast('Enemy unit removed.', 'warn');
+    }
+
+    function updateEnemy(id, field, value) {
+      const enemy = state.enemies.find(e => e.id === id);
+      if (!enemy) return;
+      if (field === 'currentHp' || field === 'maxHp') {
+        const num = Math.max(0, parseInt(value, 10) || 0);
+        enemy[field] = num;
+        if (field === 'maxHp' && enemy.currentHp > num) {
+          enemy.currentHp = num;
+        }
+        if (enemy.currentHp === 0) {
+          state.players.forEach(p => {
+            if (p.attackTargetId === id) p.attackTargetId = '';
+          });
+        }
+        saveState();
+        renderSummary();
+        renderPlayers();
+        renderEnemies();
+        syncUnitDeathStateToObr(enemy);
+      } else if (field === 'obrTokenId') {
+        if (value) {
+          state.enemies.forEach(e => { if (e.id !== id && e.obrTokenId === value) e.obrTokenId = ''; });
+          state.players.forEach(p => { if (p.obrTokenId === value) p.obrTokenId = ''; });
+        }
+        enemy.obrTokenId = value;
+        saveState();
+        renderPlayers();
+        renderEnemies();
+        syncUnitDeathStateToObr(enemy);
+        if (value) showToast(`Linked ${enemy.name} to map token.`, 'success');
+      } else {
+        enemy[field] = value;
+        if (field === 'name') {
+          enemy.obrTokenId = '';
+          autoMatchPlayersToObrTokens(false);
+          syncUnitDeathStateToObr(enemy);
+        }
+        saveState();
+        renderSummary();
+        renderPlayers();
+        renderEnemies();
+      }
+    }
+
+    function adjustEnemyHp(id, delta) {
+      const enemy = state.enemies.find(e => e.id === id);
+      if (!enemy) return;
+      enemy.currentHp = Math.min(enemy.maxHp, Math.max(0, (Number(enemy.currentHp) || 0) + delta));
+      if (enemy.currentHp === 0) {
+        state.players.forEach(p => {
+          if (p.attackTargetId === id) p.attackTargetId = '';
+        });
+      }
+      saveState();
+      renderSummary();
+      renderPlayers();
+      renderEnemies();
+      syncUnitDeathStateToObr(enemy);
+    }
+
+    // --- Rendering ---
+    function renderSummary() {
+      const m = getMetrics();
+
+      document.getElementById('turn-counter').textContent = state.turn;
+      document.getElementById('dc-modifier').value = m.mod;
+
+      document.getElementById('stat-players').textContent = m.totalPlayers;
+      document.getElementById('stat-players-sub').textContent = `${m.n} active`;
+
+      document.getElementById('stat-enemies').textContent = m.totalEnemies;
+      document.getElementById('stat-enemies-sub').textContent = `${m.uAlive} active`;
+
+      document.getElementById('stat-zones').textContent = m.totalZones;
+      document.getElementById('stat-zones-sub').textContent = `${m.intactZones} intact`;
+
+      const modStr = m.mod === 0 ? '' : (m.mod > 0 ? ` + ${m.mod}` : ` - ${Math.abs(m.mod)}`);
+      document.getElementById('dc-breakdown').textContent = `${10 * m.n} + ${2 * m.uAlive}${modStr}`;
+      document.getElementById('target-dc-display').textContent = m.finalDc;
+      document.getElementById('avg-roll-needed').textContent = m.avgNeeded;
+
+      document.getElementById('rolls-entered-badge').textContent = `${m.rollsEntered}/${m.n} rolled`;
+      document.getElementById('roll-sum-display').textContent = m.rollSum;
+
+      const marginEl = document.getElementById('roll-margin-display');
+      marginEl.textContent = m.margin >= 0 ? `+${m.margin}` : `${m.margin}`;
+      marginEl.className = `font-mono font-semibold ${m.margin >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const outcomeCard = document.getElementById('outcome-card');
+      const outcomePill = document.getElementById('outcome-pill');
+      const outcomeTitle = document.getElementById('outcome-title');
+      const outcomeDesc = document.getElementById('outcome-desc');
+
+      if (m.rollsEntered === 0) {
+        outcomeCard.className = 'bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between transition-colors';
+        outcomePill.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-slate-400';
+        outcomePill.textContent = 'AWAITING ROLLS';
+        outcomeTitle.className = 'text-base font-bold text-slate-200 my-1';
+        outcomeTitle.textContent = 'Enter Player Rolls';
+        outcomeDesc.textContent = 'Beat DC for full damage & 0 zone damage; fail DC and surviving enemies hit the active zone.';
+      } else if (m.margin >= 0) {
+        outcomeCard.className = 'bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3.5 flex flex-col justify-between transition-colors';
+        outcomePill.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300';
+        outcomePill.textContent = 'SUCCESS';
+        outcomeTitle.className = 'text-base font-bold text-emerald-300 my-1';
+        outcomeTitle.textContent = 'Line Held & Full Push';
+        outcomeDesc.textContent = 'Full offensive damage applies (1 base / 2 advantage) and Active Zone takes 0 damage.';
+      } else {
+        outcomeCard.className = 'bg-rose-950/30 border border-rose-500/40 rounded-xl p-3.5 flex flex-col justify-between transition-colors';
+        outcomePill.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300';
+        outcomePill.textContent = 'FAILED';
+        outcomeTitle.className = 'text-base font-bold text-rose-300 my-1';
+        outcomeTitle.textContent = 'Enemy Breaks Through';
+        outcomeDesc.textContent = '0 offensive damage dealt; surviving enemies deal 1 DMG/unit to the Active Zone.';
+      }
+
+      const pendingEl = document.getElementById('pending-tasks-preview');
+      if (pendingEl) {
+        const queuedAttacks = state.players.filter(p => Number(p.currentHp) > 0 && !isPlayerAtRisk(p) && (isPlayerNat20(p) || p.actionMode !== 'save') && p.attackTargetId).length;
+        const queuedSaves = state.players.filter(p => Number(p.currentHp) > 0 && !isPlayerAtRisk(p) && (isPlayerNat20(p) ? p.nat20Mode === 'damage_and_save' : p.actionMode === 'save') && p.saveTargetId).length;
+        const atRiskCount = state.players.filter(p => isPlayerAtRisk(p)).length;
+        const activeZone = ensureActiveZone();
+        const zoneLabel = activeZone ? activeZone.name : 'No Zone';
+        pendingEl.textContent = `Pending: ${queuedAttacks} attack(s) • ${queuedSaves} save(s) • ${atRiskCount} at-risk • Front: ${zoneLabel}`;
+      }
+    }
+
+    function renderZones() {
+      const container = document.getElementById('zones-container');
+      const selectEl = document.getElementById('active-zone-select');
+      const activeZone = ensureActiveZone();
+
+      if (selectEl) {
+        if (state.zones.length === 0) {
+          selectEl.innerHTML = `<option value="">-- No Zones --</option>`;
+        } else {
+          selectEl.innerHTML = state.zones.map(z => {
+            const breached = Number(z.currentHp) <= 0 ? ' [BREACHED]' : '';
+            return `<option value="${z.id}" ${activeZone && activeZone.id === z.id ? 'selected' : ''}>${escapeHtml(z.name)} (${z.currentHp}/${z.maxHp})${breached}</option>`;
+          }).join('');
+        }
+      }
+
+      if (state.zones.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">No defensive zones configured. Click "+ Add Zone" to create one.</div>`;
+        return;
+      }
+
+      const gmMode = isGmUser();
+
+      container.innerHTML = state.zones.map(zone => {
+        const pct = zone.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((zone.currentHp / zone.maxHp) * 100))) : 0;
+        const isBreached = Number(zone.currentHp) <= 0;
+        const isActive = activeZone && activeZone.id === zone.id;
+        const barColor = isBreached ? 'bg-rose-600' : (pct <= 35 ? 'bg-rose-500' : (pct <= 65 ? 'bg-amber-400' : 'bg-emerald-400'));
+        const borderClass = isBreached
+          ? 'border-rose-500/50'
+          : isActive
+            ? 'border-amber-400/80 ring-1 ring-amber-400/35 bg-amber-950/10'
+            : 'border-slate-800';
+
+        return `
+          <div class="bg-slate-950/90 border ${borderClass} rounded-xl p-4 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <input type="text" ${gmMode ? '' : 'disabled'} value="${escapeHtml(zone.name)}" onchange="updateZone('${zone.id}', 'name', this.value)" class="bg-transparent border-b border-transparent ${gmMode ? 'hover:border-slate-700 focus:border-amber-400' : ''} text-sm font-bold text-white focus:outline-none w-full" />
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${gmMode ? `
+                    <button type="button" onclick="setActiveZone('${zone.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase transition ${isActive ? 'bg-amber-500/25 text-amber-200 border border-amber-400/60' : 'bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700'}" title="Set as the contested zone taking enemy damage">
+                      ${isActive ? '★ Active Front' : 'Set Active'}
+                    </button>
+                    <button onclick="removeZone('${zone.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Delete Zone">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                  ` : (isActive ? `
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-amber-500/25 text-amber-200 border border-amber-400/60">★ Active Front</span>
+                  ` : '')}
+                </div>
+              </div>
+
+              <!-- Zone HP Progress Bar -->
+              <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden mb-3">
+                <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+
+              <!-- Zone HP Controls -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                ${gmMode ? `
+                  <div class="flex items-center gap-1">
+                    <button onclick="adjustZoneHp('${zone.id}', -2)" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold transition">-2</button>
+                    <button onclick="adjustZoneHp('${zone.id}', -1)" class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold transition">-1</button>
+                    <button onclick="adjustZoneHp('${zone.id}', 1)" class="px-2 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-800/50 text-emerald-300 text-xs font-mono font-bold transition">+1</button>
+                    <button onclick="adjustZoneHp('${zone.id}', 2)" class="px-2 py-1 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-800/50 text-emerald-300 text-xs font-mono font-bold transition">+2</button>
+                  </div>
+                ` : `<span class="text-[11px] font-mono text-slate-400">${isBreached ? 'BREACHED' : `${pct}% Integrity`}</span>`}
+
+                <div class="flex items-center gap-1 text-xs font-mono">
+                  <input type="number" min="0" ${gmMode ? '' : 'disabled'} value="${zone.currentHp}" onchange="updateZone('${zone.id}', 'currentHp', this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center text-white font-bold focus:outline-none focus:border-amber-400 disabled:opacity-80" />
+                  <span class="text-slate-500">/</span>
+                  <input type="number" min="1" ${gmMode ? '' : 'disabled'} value="${zone.maxHp}" onchange="updateZone('${zone.id}', 'maxHp', this.value)" class="w-12 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center text-slate-300 focus:outline-none focus:border-amber-400 disabled:opacity-80" />
+                </div>
+              </div>
+            </div>
+
+            <input type="text" ${gmMode ? '' : 'disabled'} value="${escapeHtml(zone.notes)}" placeholder="${gmMode ? 'Zone status / hazards...' : 'No zone hazards noted'}" onchange="updateZone('${zone.id}', 'notes', this.value)" class="w-full bg-slate-900/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600 disabled:opacity-75" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlayers() {
+      const container = document.getElementById('players-container');
+      if (state.players.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">No players in roster. Click "+ Add Player" to begin.</div>`;
+        return;
+      }
+
+      const activeEnemies = state.enemies.filter(e => Number(e.currentHp) > 0);
+      const gmMode = isGmUser();
+
+      container.innerHTML = state.players.map(player => {
+        const canEditThisPlayer = canCurrentUserEditPlayer(player);
+        const isOwnedByMe = !gmMode && obrPlayerId && player.ownerObrPlayerId === obrPlayerId;
+        const isClaimedByOther = !gmMode && player.ownerObrPlayerId && player.ownerObrPlayerId !== obrPlayerId;
+        const isDown = Number(player.currentHp) <= 0;
+        const hpPct = player.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((player.currentHp / player.maxHp) * 100))) : 0;
+        const hpBarColor = isDown ? 'bg-slate-700' : (hpPct <= 35 ? 'bg-rose-500' : (hpPct <= 65 ? 'bg-amber-400' : 'bg-cyan-400'));
+        const atRisk = isPlayerAtRisk(player);
+        const nat20 = isPlayerNat20(player);
+        const saviors = getSaviorsForPlayer(player.id);
+        const isSaved = saviors.length > 0;
+        const isUnsavedAtRisk = atRisk && !isSaved;
+
+        const isSavingMode = !nat20 && !atRisk && player.actionMode === 'save';
+        const isNat20DualMode = nat20 && player.nat20Mode === 'damage_and_save';
+        const isNat20DoubleMode = nat20 && player.nat20Mode !== 'damage_and_save';
+        const canAttack = !atRisk && (nat20 || !isSavingMode);
+        const canSaveAlly = !atRisk && (isSavingMode || isNat20DualMode);
+
+        const savedTarget = canSaveAlly && player.saveTargetId
+          ? state.players.find(ally => ally.id === player.saveTargetId)
+          : null;
+
+        const attackTarget = canAttack && player.attackTargetId
+          ? state.enemies.find(e => e.id === player.attackTargetId)
+          : null;
+
+        const linkedToken = obrReady && player.obrTokenId
+          ? obrCharacterTokens.find(t => t.id === player.obrTokenId)
+          : null;
+
+        const otherPlayers = state.players.filter(ally => ally.id !== player.id);
+
+        let cardBorderClass = 'border-slate-800';
+        if (isDown) {
+          cardBorderClass = 'border-slate-800/60 opacity-60';
+        } else if (isUnsavedAtRisk) {
+          cardBorderClass = 'border-rose-500/80 ring-1 ring-rose-500/35 bg-rose-950/15';
+        } else if (nat20) {
+          cardBorderClass = 'border-amber-400/75 ring-1 ring-amber-400/30 bg-amber-950/15';
+        } else if (atRisk && isSaved) {
+          cardBorderClass = 'border-emerald-500/50 bg-emerald-950/10';
+        } else if (canEditThisPlayer && !gmMode) {
+          cardBorderClass = 'border-cyan-500/60 ring-1 ring-cyan-500/25';
+        }
+
+        const rollInputClass = isUnsavedAtRisk
+          ? 'bg-rose-950/80 border-rose-500 text-rose-200 ring-2 ring-rose-500/40'
+          : nat20
+            ? 'bg-amber-950/80 border-amber-400 text-amber-200 ring-2 ring-amber-400/40'
+            : (atRisk && isSaved)
+              ? 'bg-emerald-950/60 border-emerald-500/70 text-emerald-200'
+              : 'bg-slate-900 border-slate-700 text-white';
+
+        return `
+          <div class="bg-slate-950/90 border ${cardBorderClass} rounded-xl p-3.5 transition ${!canEditThisPlayer ? 'opacity-85' : ''}">
+            <!-- Row 1: Name, Rank, Alert Badges & Claim/Delete -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'rank', this.value)" title="Select Guild Rank (auto-sets Max & Current HP)" class="max-w-[185px] sm:max-w-[225px] bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1 text-xs font-mono font-semibold text-cyan-300 focus:outline-none focus:border-cyan-400 shrink-0 truncate disabled:opacity-75">
+                  <option value="" ${!player.rank ? 'selected' : ''}>-- Guild Rank --</option>
+                  ${GUILD_RANKS.map(r => `<option value="${r.rank}" ${player.rank === r.rank ? 'selected' : ''}>${r.label} (${r.hp} HP)</option>`).join('')}
+                </select>
+                <input type="text" ${canEditThisPlayer ? '' : 'disabled'} value="${escapeHtml(player.name)}" onchange="updatePlayer('${player.id}', 'name', this.value)" class="bg-transparent border-b border-transparent ${canEditThisPlayer ? 'hover:border-slate-700 focus:border-cyan-400' : ''} text-sm font-bold text-white focus:outline-none w-full" />
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                ${!gmMode ? (
+                  isOwnedByMe ? `
+                    <button type="button" onclick="unclaimPlayerEntry('${player.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 hover:bg-cyan-500/30 transition" title="Click to release control of this unit">
+                      ✓ Your Unit
+                    </button>
+                  ` : !isClaimedByOther ? `
+                    <button type="button" onclick="claimPlayerEntry('${player.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-800 hover:bg-cyan-500/20 text-slate-300 hover:text-cyan-200 border border-slate-700 hover:border-cyan-500/40 transition" title="Claim this unit to edit your roll, targets, and notes">
+                      Claim Unit
+                    </button>
+                  ` : `
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-900 text-slate-500 border border-slate-800">Locked</span>
+                  `
+                ) : ''}
+
+                ${isUnsavedAtRisk ? `
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wide bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse flex items-center gap-1" title="Rolled 1–10: Under Fire! Needs an ally save.">
+                    ⚠ Under Fire (1–10)
+                  </span>
+                ` : ''}
+
+                ${nat20 ? `
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wide bg-amber-500/20 text-amber-200 border border-amber-400/60 flex items-center gap-1" title="Rolled 20! Choose Double Damage or Regular Damage + Save Ally.">
+                    ★ Nat 20 Surge
+                  </span>
+                ` : ''}
+
+                ${isSaved ? `
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                    🛡 Saved by ${escapeHtml(saviors.map(s => s.name).join(', '))}
+                  </span>
+                ` : ''}
+
+                ${gmMode ? `
+                  <button onclick="movePlayerToEnemies('${player.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition" title="Move this unit & its linked token to Hostile Forces">
+                    → Enemy
+                  </button>
+                  <button onclick="removePlayer('${player.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Remove Player">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Player HP Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mb-2.5">
+              <div class="h-full ${hpBarColor} transition-all duration-300" style="width: ${hpPct}%"></div>
+            </div>
+
+            ${obrReady && gmMode ? `
+              <!-- Owlbear Rodeo Character Token Mapping Bar -->
+              <div class="flex items-center justify-between gap-2 mb-2.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border ${linkedToken ? 'border-indigo-500/40' : 'border-slate-800'}">
+                <div class="flex items-center gap-1.5 text-[11px] shrink-0">
+                  <span class="w-2 h-2 rounded-full ${linkedToken ? 'bg-indigo-400' : 'bg-slate-600'}"></span>
+                  <span class="font-mono font-semibold ${linkedToken ? 'text-indigo-300' : 'text-slate-400'}">OBR Token:</span>
+                </div>
+                <select onchange="updatePlayer('${player.id}', 'obrTokenId', this.value)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-md px-2 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-indigo-400">
+                  <option value="">-- Unmapped (Auto-matches by Name) --</option>
+                  ${obrCharacterTokens.map(tok => `<option value="${tok.id}" ${player.obrTokenId === tok.id ? 'selected' : ''}>${escapeHtml(tok.name)}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+
+            <!-- Row 2: Unit Type, Specialty, HP & 1d20 Roll -->
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center mb-2.5">
+              <!-- Unit Type -->
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] text-slate-500 mb-0.5">Unit Type</label>
+                <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'unitType', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 disabled:opacity-75">
+                  ${UNIT_TYPES.map(t => `<option value="${t}" ${player.unitType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Specialty -->
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] text-slate-500 mb-0.5">Specialty (2× DMG)</label>
+                <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'specialty', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500 disabled:opacity-75">
+                  ${SPECIALTIES.map(s => `<option value="${s}" ${player.specialty === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- HP -->
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] text-slate-500 mb-0.5">HP (Cur / Max)</label>
+                <div class="flex items-center gap-1">
+                  ${canEditThisPlayer ? `<button onclick="adjustPlayerHp('${player.id}', -1)" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-300 text-xs font-mono">-</button>` : ''}
+                  <input type="number" min="0" ${canEditThisPlayer ? '' : 'disabled'} value="${player.currentHp}" onchange="updatePlayer('${player.id}', 'currentHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-white font-bold focus:outline-none focus:border-cyan-500 disabled:opacity-80" />
+                  <span class="text-slate-600 text-xs">/</span>
+                  <input type="number" min="1" ${canEditThisPlayer ? '' : 'disabled'} value="${player.maxHp}" onchange="updatePlayer('${player.id}', 'maxHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-slate-400 focus:outline-none focus:border-cyan-500 disabled:opacity-80" />
+                </div>
+              </div>
+
+              <!-- 1d20 Roll -->
+              <div class="sm:col-span-2">
+                <label class="block text-[10px] ${isUnsavedAtRisk ? 'text-rose-400 font-semibold' : nat20 ? 'text-amber-300 font-semibold' : 'text-cyan-400'} mb-0.5">1d20 Roll</label>
+                <input type="number" min="1" max="30" ${canEditThisPlayer ? '' : 'disabled'} placeholder="--" value="${player.roll}" oninput="updatePlayer('${player.id}', 'roll', this.value)" class="w-full border rounded-lg py-1 px-2 text-center font-mono text-xs font-bold focus:outline-none focus:border-cyan-400 transition disabled:opacity-75 ${rollInputClass}" />
+              </div>
+            </div>
+
+            <!-- Row 2.5: Turn Action Mode -->
+            ${atRisk ? `
+              <div class="mb-2.5 p-2.5 rounded-lg bg-rose-950/35 border border-rose-500/45 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-rose-500/20 text-rose-200 border border-rose-500/50">Pinned Down (1–10)</span>
+                  <span class="text-rose-200/90 font-medium">Cannot deal damage this turn${isSaved ? ' (Protected by ally)' : ' (Needs ally save)'}.</span>
+                </div>
+              </div>
+            ` : nat20 ? `
+              <div class="mb-2.5 p-2.5 rounded-lg bg-amber-950/35 border border-amber-500/50 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-amber-200">Natural 20 Effect:</span>
+                  <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-amber-500/40">
+                    <button type="button" ${canEditThisPlayer ? '' : 'disabled'} onclick="updatePlayer('${player.id}', 'nat20Mode', 'double_damage')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition disabled:opacity-75 ${isNat20DoubleMode ? 'bg-amber-500/25 text-amber-200 border border-amber-400/50' : 'text-slate-400 hover:text-slate-200'}">
+                      💥 Double Damage (2×)
+                    </button>
+                    <button type="button" ${canEditThisPlayer ? '' : 'disabled'} onclick="updatePlayer('${player.id}', 'nat20Mode', 'damage_and_save')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition disabled:opacity-75 ${isNat20DualMode ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50' : 'text-slate-400 hover:text-slate-200'}">
+                      ⚡ Damage + Save Ally
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 ${isNat20DualMode ? 'sm:grid-cols-2' : ''} gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 whitespace-nowrap">Target:</span>
+                    <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'attackTargetId', this.value)" class="w-full bg-slate-900 border border-amber-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-400 disabled:opacity-75">
+                      <option value="">-- Select Enemy Target --</option>
+                      ${activeEnemies.map(e => {
+                        const dmg = getPlayerPlannedDamage(player, e);
+                        const adv = hasAdvantage(player.specialty, e.unitType) ? ' ★Advantage' : '';
+                        return `<option value="${e.id}" ${player.attackTargetId === e.id ? 'selected' : ''}>${escapeHtml(e.name)} (${e.unitType} • ${dmg} DMG${adv})</option>`;
+                      }).join('')}
+                    </select>
+                  </div>
+
+                  ${isNat20DualMode ? `
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[11px] text-emerald-300 whitespace-nowrap">Save:</span>
+                      <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'saveTargetId', this.value)" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 disabled:opacity-75">
+                        <option value="">-- Select Ally to Save --</option>
+                        ${otherPlayers.map(ally => {
+                          const allyRisk = isPlayerAtRisk(ally) ? ' ⚠ AT RISK' : '';
+                          return `<option value="${ally.id}" ${player.saveTargetId === ally.id ? 'selected' : ''}>${escapeHtml(ally.name)}${allyRisk}</option>`;
+                        }).join('')}
+                      </select>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            ` : `
+              <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+                  <button type="button" ${canEditThisPlayer ? '' : 'disabled'} onclick="updatePlayer('${player.id}', 'actionMode', 'attack')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition disabled:opacity-75 ${!isSavingMode ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'text-slate-400 hover:text-slate-200'}">
+                    ⚔ Deal Damage
+                  </button>
+                  <button type="button" ${canEditThisPlayer ? '' : 'disabled'} onclick="updatePlayer('${player.id}', 'actionMode', 'save')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition disabled:opacity-75 ${isSavingMode ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'text-slate-400 hover:text-slate-200'}">
+                    🛡 Save Ally
+                  </button>
+                </div>
+
+                ${isSavingMode ? `
+                  <div class="flex-1 min-w-[160px] flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 whitespace-nowrap">Saving:</span>
+                    <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'saveTargetId', this.value)" class="w-full bg-slate-900 border border-emerald-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 disabled:opacity-75">
+                      <option value="">-- Select Ally to Save --</option>
+                      ${otherPlayers.map(ally => {
+                        const allyRisk = isPlayerAtRisk(ally) ? ' ⚠ AT RISK' : '';
+                        return `<option value="${ally.id}" ${player.saveTargetId === ally.id ? 'selected' : ''}>${escapeHtml(ally.name)}${allyRisk}</option>`;
+                      }).join('')}
+                    </select>
+                  </div>
+                ` : `
+                  <div class="flex-1 min-w-[175px] flex items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 whitespace-nowrap">Target:</span>
+                    <select ${canEditThisPlayer ? '' : 'disabled'} onchange="updatePlayer('${player.id}', 'attackTargetId', this.value)" class="w-full bg-slate-900 border border-cyan-500/40 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 disabled:opacity-75">
+                      <option value="">-- Select Enemy Target --</option>
+                      ${activeEnemies.map(e => {
+                        const dmg = getPlayerPlannedDamage(player, e);
+                        const adv = hasAdvantage(player.specialty, e.unitType) ? ' ★Advantage' : '';
+                        return `<option value="${e.id}" ${player.attackTargetId === e.id ? 'selected' : ''}>${escapeHtml(e.name)} (${e.unitType} • ${dmg} DMG${adv})</option>`;
+                      }).join('')}
+                    </select>
+                  </div>
+                `}
+              </div>
+            `}
+
+            <!-- Row 3: Action Note -->
+            <input type="text" ${canEditThisPlayer ? '' : 'disabled'} value="${escapeHtml(player.note)}"
+              placeholder="${
+                atRisk
+                  ? `Pinned down by enemy fire (Roll ${player.roll}) — cannot deal damage this turn...`
+                  : nat20 && isNat20DualMode
+                  ? `Crit! ${attackTarget ? `Striking ${escapeHtml(attackTarget.name)} (${getPlayerPlannedDamage(player, attackTarget)} DMG)` : 'Dealing regular damage'} + ${savedTarget ? `saving ${escapeHtml(savedTarget.name)}` : 'saving an ally'}...`
+                  : nat20 && isNat20DoubleMode
+                    ? `Crit! ${attackTarget ? `Double damage on ${escapeHtml(attackTarget.name)} (${getPlayerPlannedDamage(player, attackTarget)} DMG)` : 'Dealing 2× damage'}...`
+                    : isSavingMode && savedTarget
+                      ? `Covering ${escapeHtml(savedTarget.name)}...`
+                      : attackTarget
+                        ? `Engaging ${escapeHtml(attackTarget.name)} (${getPlayerPlannedDamage(player, attackTarget)} DMG${hasAdvantage(player.specialty, attackTarget.unitType) ? ' Advantage' : ''})...`
+                        : 'Action / Position note (optional)...'
+              }"
+              onchange="updatePlayer('${player.id}', 'note', this.value)"
+              class="w-full bg-slate-900/70 border border-slate-800/80 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600 disabled:opacity-75" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEnemies() {
+      const container = document.getElementById('enemies-container');
+      if (state.enemies.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">No active hostile units. Click "+ Add Enemy" or "+ Wave".</div>`;
+        return;
+      }
+
+      const gmMode = isGmUser();
+
+      container.innerHTML = state.enemies.map(enemy => {
+        const isDefeated = Number(enemy.currentHp) <= 0;
+        const pct = enemy.maxHp > 0 ? Math.max(0, Math.min(100, Math.round((enemy.currentHp / enemy.maxHp) * 100))) : 0;
+
+        const counterPlayers = state.players.filter(p => Number(p.currentHp) > 0 && !isPlayerAtRisk(p) && (isPlayerNat20(p) || p.actionMode !== 'save') && hasAdvantage(p.specialty, enemy.unitType));
+        const linkedEnemyToken = obrReady && enemy.obrTokenId
+          ? obrCharacterTokens.find(t => t.id === enemy.obrTokenId)
+          : null;
+
+        return `
+          <div class="bg-slate-950/90 border ${isDefeated ? 'border-slate-800/50 opacity-50' : 'border-slate-800'} rounded-xl p-3.5 transition">
+            <!-- Row 1: Name, Unit Badge & Delete -->
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 flex-1">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${getUnitBadgeClasses(enemy.unitType)}">${enemy.unitType.toUpperCase()}</span>
+                <input type="text" ${gmMode ? '' : 'disabled'} value="${escapeHtml(enemy.name)}" onchange="updateEnemy('${enemy.id}', 'name', this.value)" class="bg-transparent border-b border-transparent ${gmMode ? 'hover:border-slate-700 focus:border-rose-400' : ''} text-sm font-bold text-white focus:outline-none w-full ${isDefeated ? 'line-through text-slate-500' : ''}" />
+              </div>
+              ${gmMode ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="moveEnemyToPlayers('${enemy.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition" title="Move this unit & its linked token to Player Roster">
+                    ← Ally
+                  </button>
+                  <button onclick="removeEnemy('${enemy.id}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition" title="Remove Unit">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- HP Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mb-2.5">
+              <div class="h-full ${isDefeated ? 'bg-slate-700' : 'bg-rose-500'} transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+
+            ${obrReady && gmMode ? `
+              <!-- Owlbear Rodeo Enemy Token Mapping Bar -->
+              <div class="flex items-center justify-between gap-2 mb-2.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border ${linkedEnemyToken ? 'border-rose-500/40' : 'border-slate-800'}">
+                <div class="flex items-center gap-1.5 text-[11px] shrink-0">
+                  <span class="w-2 h-2 rounded-full ${linkedEnemyToken ? 'bg-rose-400' : 'bg-slate-600'}"></span>
+                  <span class="font-mono font-semibold ${linkedEnemyToken ? 'text-rose-300' : 'text-slate-400'}">OBR Token:</span>
+                </div>
+                <select onchange="updateEnemy('${enemy.id}', 'obrTokenId', this.value)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-md px-2 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-rose-400">
+                  <option value="">-- Unmapped (Auto-matches by Name) --</option>
+                  ${obrCharacterTokens.map(tok => `<option value="${tok.id}" ${enemy.obrTokenId === tok.id ? 'selected' : ''}>${escapeHtml(tok.name)}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+
+            <!-- Row 2: Type, Specialty & HP Controls -->
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center mb-2">
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] text-slate-500 mb-0.5">Unit Type</label>
+                <select ${gmMode ? '' : 'disabled'} onchange="updateEnemy('${enemy.id}', 'unitType', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500 disabled:opacity-75">
+                  ${UNIT_TYPES.map(t => `<option value="${t}" ${enemy.unitType === t ? 'selected' : ''}>${t}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] text-slate-500 mb-0.5">Specialty</label>
+                <select ${gmMode ? '' : 'disabled'} onchange="updateEnemy('${enemy.id}', 'specialty', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-rose-500 disabled:opacity-75">
+                  ${SPECIALTIES.map(s => `<option value="${s}" ${enemy.specialty === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="col-span-2 sm:col-span-5">
+                <label class="block text-[10px] text-slate-500 mb-0.5">Squad HP</label>
+                <div class="flex items-center gap-1">
+                  ${gmMode ? `
+                    <button onclick="adjustEnemyHp('${enemy.id}', -2)" class="px-2 py-1 rounded bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold" title="Deal 2 Advantage Damage">-2</button>
+                    <button onclick="adjustEnemyHp('${enemy.id}', -1)" class="px-2 py-1 rounded bg-rose-950/70 hover:bg-rose-900/80 border border-rose-800/50 text-rose-300 text-xs font-mono font-bold" title="Deal 1 Base Damage">-1</button>
+                  ` : ''}
+                  <input type="number" min="0" ${gmMode ? '' : 'disabled'} value="${enemy.currentHp}" onchange="updateEnemy('${enemy.id}', 'currentHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-white font-bold focus:outline-none focus:border-rose-500 disabled:opacity-80" />
+                  <span class="text-slate-600 text-xs">/</span>
+                  <input type="number" min="1" ${gmMode ? '' : 'disabled'} value="${enemy.maxHp}" onchange="updateEnemy('${enemy.id}', 'maxHp', this.value)" class="w-10 bg-slate-900 border border-slate-700 rounded-lg py-1 text-center font-mono text-xs text-slate-400 focus:outline-none focus:border-rose-500 disabled:opacity-80" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: Advantage Hint & Notes -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1.5 border-t border-slate-800/70">
+              <div class="text-[11px] text-slate-400">
+                ${counterPlayers.length > 0
+                  ? `<span class="text-emerald-400 font-medium">2× DMG from:</span> ${counterPlayers.map(p => escapeHtml(p.name)).join(', ')}`
+                  : `<span class="text-slate-500">No active 2× player counters</span>`
+                }
+              </div>
+              <input type="text" ${gmMode ? '' : 'disabled'} value="${escapeHtml(enemy.note)}" placeholder="${gmMode ? 'Target / Owlbear note...' : 'No notes'}" onchange="updateEnemy('${enemy.id}', 'note', this.value)" class="sm:w-44 bg-slate-900/70 border border-slate-800/80 rounded-lg px-2 py-1 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-slate-600 disabled:opacity-75" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderZones();
+      renderPlayers();
+      renderEnemies();
+      renderTurnLogs();
+      renderDocsRankTable();
+    }
+
+    function switchViewTab(tab) {
+      const consoleEl = document.getElementById('view-console');
+      const docsEl = document.getElementById('view-docs');
+      const btnConsole = document.getElementById('tab-btn-console');
+      const btnDocs = document.getElementById('tab-btn-docs');
+
+      const activeClasses = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1.5';
+      const inactiveClasses = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition flex items-center gap-1.5';
+
+      if (tab === 'docs') {
+        consoleEl.classList.add('hidden');
+        docsEl.classList.remove('hidden');
+        btnConsole.className = inactiveClasses;
+        btnDocs.className = activeClasses;
+        renderDocsRankTable();
+      } else {
+        docsEl.classList.add('hidden');
+        consoleEl.classList.remove('hidden');
+        btnConsole.className = activeClasses;
+        btnDocs.className = inactiveClasses;
+      }
+    }
+
+    function renderDocsRankTable() {
+      const container = document.getElementById('docs-rank-table');
+      if (!container) return;
+      container.innerHTML = GUILD_RANKS.map(r => `
+        <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-2">
+          <span class="text-slate-200 font-medium truncate pr-2">${escapeHtml(r.label)}</span>
+          <span class="font-mono font-bold text-cyan-300 shrink-0">${r.hp} HP</span>
+        </div>
+      `).join('');
+    }
+
+    function copyPlayerQuickRules() {
+      const cheatSheet = [
+        `**⚔️ DEFENSIVE SIEGE — QUICK RULES**`,
+        `• **1d20 Roll Tiers:**`,
+        `  - **1–10 (Under Fire):** You cannot deal damage this turn and take **1 DMG** unless an ally saves you.`,
+        `  - **11–19 (Effective):** Choose **either** Deal Damage (1 DMG base / 2 DMG with Specialty advantage) **or** Save an Ally.`,
+        `  - **Nat 20 (Heroic Surge):** Choose **either** Double Damage (2×) **or** Regular Damage + Save an Ally.`,
+        `• **Combined-Arms Matchups (2 DMG):** Anti-Infantry > Infantry | Anti-Vehicle > Vehicle | Anti-Air > Air`,
+        `• **Group DC:** Your 1d20 rolls are summed against the Group DC. Destroying enemy units lowers the next turn's DC!`
+      ].join('\n');
+      copyTextToClipboard(cheatSheet, 'Copied Discord player cheat-sheet!');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // --- Export / Import / Discord Formatter ---
+    function copyDiscordSummary() {
+      const report = buildDiscordTurnReport();
+      copyTextToClipboard(report, 'Copied Discord / Owlbear status summary!');
+    }
+
+    function exportJson() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `siege-encounter-turn-${state.turn}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON encounter file.', 'success');
+    }
+
+    function openImportModal() {
+      document.getElementById('import-textarea').value = '';
+      const modal = document.getElementById('import-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImportModal() {
+      const modal = document.getElementById('import-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmImport() {
+      try {
+        const raw = document.getElementById('import-textarea').value.trim();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.zones) || !Array.isArray(parsed.players) || !Array.isArray(parsed.enemies)) {
+          throw new Error('Invalid structure');
+        }
+        if (!Array.isArray(parsed.turnLogs)) {
+          parsed.turnLogs = [];
+        }
+        if (typeof parsed.activeZoneId === 'undefined') {
+          parsed.activeZoneId = parsed.zones.length > 0 ? parsed.zones[0].id : '';
+        }
+        parsed.players.forEach(p => {
+          if (typeof p.rank === 'undefined') p.rank = '';
+          if (typeof p.obrTokenId === 'undefined') p.obrTokenId = '';
+          if (!UNIT_TYPES.includes(p.unitType)) p.unitType = 'Infantry';
+          if (!SPECIALTIES.includes(p.specialty)) p.specialty = 'Anti-Infantry';
+          if (!p.actionMode) p.actionMode = 'attack';
+          if (!p.nat20Mode) p.nat20Mode = 'double_damage';
+          if (typeof p.attackTargetId === 'undefined') p.attackTargetId = '';
+          if (typeof p.saveTargetId === 'undefined') p.saveTargetId = '';
+          const r = Number(p.roll);
+          if (p.roll !== '' && p.roll !== null && !isNaN(r) && r >= 1 && r <= 10) {
+            p.attackTargetId = '';
+            p.saveTargetId = '';
+            p.actionMode = 'attack';
+          }
+        });
+        parsed.enemies.forEach(e => {
+          if (typeof e.obrTokenId === 'undefined') e.obrTokenId = '';
+          if (!UNIT_TYPES.includes(e.unitType)) e.unitType = 'Infantry';
+          if (!SPECIALTIES.includes(e.specialty)) e.specialty = 'Anti-Infantry';
+        });
+        state = parsed;
+        saveState();
+        renderAll();
+        closeImportModal();
+        showToast('Encounter data imported successfully!', 'success');
+      } catch (e) {
+        showToast('Invalid JSON format. Please check your input.', 'warn');
+      }
+    }
+
+    function confirmResetAll() {
+      showConfirm('Reset Siege Console', 'Reset all zones, players, enemies, and turn counters back to the default template?', () => {
+        state = JSON.parse(JSON.stringify(defaultState));
+        saveState();
+        renderAll();
+        showToast('Console reset to default template.', 'info');
+      });
+    }
+
+    // Initialize UI on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      updateObrConnectionBadge();
+      if (window.OBR) {
+        initOwlbearSdk();
+      } else {
+        window.addEventListener('obr-sdk-loaded', initOwlbearSdk, { once: true });
+        window.addEventListener('obr-sdk-failed', updateObrConnectionBadge, { once: true });
+      }
+    });
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tactical Siege Command Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module">
+    window.__obrLoadError = '';
+    (async function loadObrModule() {
+      const esmUrls = [
+        "https://esm.sh/@owlbear-rodeo/sdk@3.1.0?bundle",
+        "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm",
+        "https://unpkg.com/@owlbear-rodeo/sdk@3.1.0?module"
+      ];
+      const errors = [];
+      for (const url of esmUrls) {
+        try {
+          const mod = await import(url);
+          const sdk = mod.default || mod.OBR || mod;
+          if (sdk && typeof sdk.onReady === 'function') {
+            window.OBR = sdk;
+            window.dispatchEvent(new Event("obr-sdk-loaded"));
+            return;
+          }
+          errors.push(url + ': invalid export');
+        } catch (err) {
+          errors.push(url + ': ' + (err && err.message ? err.message : String(err)));
+        }
+      }
+      window.__obrLoadError = errors.join(' | ');
+      window.dispatchEvent(new Event("obr-sdk-failed"));
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { opacity: 1; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900/95 border border-cyan-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
+      <span id="toast-icon" class="text-cyan-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </span>
+      <span id="toast-msg" class="text-sm font-medium">Notification</span>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirm Action</h3>
+      <p id="confirm-text" class="text-sm text-slate-300 mb-6">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">Cancel</button>
+        <button id="confirm-accept-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Turn Log Side Drawer -->
+  <div id="turn-log-backdrop" onclick="toggleTurnLogDrawer(false)" class="fixed inset-0 z-40 hidden bg-slate-950/75 backdrop-blur-sm transition-opacity"></div>
+  <aside id="turn-log-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/95">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-white">Battle & Turn Log</h2>
+          <p class="text-[11px] text-slate-400">Archived Discord exports & turn resolutions</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="copyAllTurnLogs()" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold transition">
+          Copy All
+        </button>
+        <button onclick="clearTurnLogs()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-xs font-medium transition">
+          Clear
+        </button>
+        <button onclick="toggleTurnLogDrawer(false)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Close Log">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div id="turn-log-list" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- Import Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white mb-2">Import Encounter JSON</h3>
+      <p class="text-xs text-slate-400 mb-3">Paste previously exported JSON data below to restore an encounter.</p>
+      <textarea id="import-textarea" rows="7" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500 mb-4" placeholder='{"turn": 1, "zones": [...], ...}'></textarea>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition">Cancel</button>
+        <button onclick="confirmImport()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition">Load Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation / Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 shadow-lg shadow-cyan-950/50">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white uppercase">Siege Command Console</h1>
+            <span id="obr-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700" title="Owlbear Rodeo SDK Connection Status">
+              <span id="obr-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="obr-status-text">STANDALONE</span>
+            </span>
+            <span id="obr-role-badge" class="hidden items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40" title="Your Owlbear Rodeo Session Role">
+              GM MODE
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Dynamic Defensive Zones, Combined Arms & Group DC Tracker</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- View Mode Tabs -->
+        <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 mr-1">
+          <button id="tab-btn-console" onclick="switchViewTab('console')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            <span>Command Console</span>
+          </button>
+          <button id="tab-btn-docs" onclick="switchViewTab('docs')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            <span>Field Manual / Docs</span>
+          </button>
+        </div>
+
+        <button onclick="toggleTurnLogDrawer(true)" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Open archived turn reports">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          <span>Turn Log</span>
+          <span id="turn-log-badge" class="px-1.5 py-0.2 rounded-md bg-indigo-500/30 text-indigo-100 font-mono text-[10px]">0</span>
+        </button>
+        <button onclick="copyDiscordSummary()" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Copy formatted board state for Discord or Owlbear Rodeo">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+          <span>Copy Status</span>
+        </button>
+        <button onclick="exportJson()" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium transition" title="Export JSON backup">
+          Export
+        </button>
+        <button onclick="openImportModal()" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium transition" title="Import JSON backup">
+          Import
+        </button>
+        <button onclick="confirmResetAll()" class="px-3 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/50 border border-rose-800/60 text-rose-300 text-xs font-medium transition" title="Reset to default template">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="view-console" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Top Tactical Telemetry & Group DC Calculator -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Force Counts & Turn Control -->
+      <div class="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Battle Telemetry</span>
+          <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1">
+            <span class="text-xs text-slate-400">Turn</span>
+            <button data-gm-only onclick="changeTurn(-1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">-</button>
+            <span id="turn-counter" class="font-mono font-bold text-sm text-cyan-400 w-5 text-center">1</span>
+            <button data-gm-only onclick="changeTurn(1)" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center">+</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 my-1">
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Players (N)</div>
+            <div id="stat-players" class="text-2xl font-extrabold font-mono text-cyan-400 mt-0.5">0</div>
+            <div id="stat-players-sub" class="text-[10px] text-slate-500 mt-0.5">0 active</div>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Enemies (U)</div>
+            <div id="stat-enemies" class="text-2xl font-extrabold font-mono text-rose-400 mt-0.5">0</div>
+            <div id="stat-enemies-sub" class="text-[10px] text-slate-500 mt-0.5">0 active</div>
+          </div>
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Zones</div>
+            <div id="stat-zones" class="text-2xl font-extrabold font-mono text-amber-400 mt-0.5">0</div>
+            <div id="stat-zones-sub" class="text-[10px] text-slate-500 mt-0.5">0 intact</div>
+          </div>
+        </div>
+
+        <!-- Matchup Legend -->
+        <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span class="font-semibold text-slate-300">Matchup (2 DMG):</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Anti-Infantry &gt; Infantry</span>
+          <span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20">Anti-Vehicle &gt; Vehicle</span>
+          <span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-300 border border-sky-500/20">Anti-Air &gt; Air</span>
+        </div>
+      </div>
+
+      <!-- Group DC Formula & Live Roll Tracker -->
+      <div class="lg:col-span-8 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-lg">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Group DC & Turn Resolution</span>
+              <span class="text-[11px] font-mono text-slate-500">Formula: (10 × N) + (2 × U_alive) + Mod</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Enter player 1d20 rolls in the roster below to auto-calculate group success.</p>
+          </div>
+
+          <div data-gm-only class="flex items-center gap-2">
+            <label for="dc-modifier" class="text-xs text-slate-400">DC Mod:</label>
+            <input id="dc-modifier" type="number" value="0" onchange="updateDcModifier(this.value)" class="w-16 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1 text-xs font-mono text-center text-white focus:outline-none focus:border-cyan-500" />
+            <button onclick="clearTurnRolls()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+              Clear Turn
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+          <!-- Target Group DC -->
+          <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-3.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-cyan-300 uppercase tracking-wide">Target Group DC</span>
+              <span id="dc-breakdown" class="text-[11px] font-mono text-slate-400">50 + 12</span>
+            </div>
+            <div id="target-dc-display" class="text-3xl font-black font-mono text-white my-1">62</div>
+            <div class="text-[11px] text-slate-400">Avg needed: <span id="avg-roll-needed" class="font-mono text-cyan-300">12.4</span> / player</div>
+          </div>
+
+          <!-- Current Group Roll Sum -->
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300 uppercase tracking-wide">Group Roll Total</span>
+              <span id="rolls-entered-badge" class="text-[11px] font-mono text-slate-400">0/0 rolled</span>
+            </div>
+            <div id="roll-sum-display" class="text-3xl font-black font-mono text-slate-200 my-1">0</div>
+            <div class="text-[11px] text-slate-400">Margin vs DC: <span id="roll-margin-display" class="font-mono font-semibold text-slate-300">-62</span></div>
+          </div>
+
+          <!-- Outcome Status -->
+          <div id="outcome-card" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between transition-colors">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300 uppercase tracking-wide">Turn Outcome</span>
+              <span id="outcome-pill" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-slate-400">AWAITING ROLLS</span>
+            </div>
+            <div id="outcome-title" class="text-base font-bold text-slate-200 my-1">Enter Player Rolls</div>
+            <div id="outcome-desc" class="text-[11px] text-slate-400 leading-snug">Beat DC for full damage &amp; 0 zone damage; fail DC and surviving enemies hit the active zone.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Defensive Zones Section -->
+    <section class="bg-slate-900/60 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            Defensive Zones
+          </h2>
+          <p class="text-xs text-slate-400">Select the active contested zone; if the Group DC fails, surviving enemies deal 1 DMG/unit to it on turn advance.</p>
+        </div>
+        <div data-gm-only class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-950 border border-amber-500/40 rounded-xl px-2.5 py-1.5">
+            <span class="text-[11px] font-semibold text-amber-300 whitespace-nowrap">Active Zone:</span>
+            <select id="active-zone-select" onchange="setActiveZone(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-xs text-white focus:outline-none focus:border-amber-400">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <button onclick="scaleZonesToFormula()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition" title="Set all zones to 6 × Active Players">
+            Auto-Scale HP (6×N)
+          </button>
+          <button onclick="addZone()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition">
+            <span>+ Add Zone</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="zones-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Zone Cards Rendered Here -->
+      </div>
+    </section>
+
+    <!-- Players & Enemies Split Grid -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+      <!-- Players Column -->
+      <div class="xl:col-span-6 bg-slate-900/60 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              Player Roster
+            </h2>
+            <p id="roster-subtitle" class="text-xs text-slate-400">Player names auto-map to Owlbear Character tokens on your active map.</p>
+          </div>
+          <div data-gm-only class="flex items-center gap-2">
+            <button id="btn-sync-obr-players" onclick="importObrCharacterTokens()" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Scan active Owlbear Rodeo map and import Character tokens">
+              <span>↻ Import Map Tokens</span>
+            </button>
+            <button onclick="addPlayer()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span>+ Add Player</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="players-container" class="space-y-3 flex-1">
+          <!-- Player Cards Rendered Here -->
+        </div>
+
+        <!-- End of Turn Resolution Bar -->
+        <div data-gm-only class="mt-4 pt-4 border-t border-slate-800/90 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="pending-tasks-preview" class="text-[11px] font-mono text-slate-400">Pending: 0 attacks • 0 saves • 0 at-risk</span>
+            <button onclick="nextTurn()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-bold tracking-wide shadow-lg shadow-cyan-950/50 flex items-center justify-center gap-2 transition">
+              <span>Resolve & Advance to Next Turn</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Resolves Group DC (Pass = queued enemy damage applies &amp; Active Zone takes 0 DMG; Fail = 0 enemy damage &amp; surviving enemies deal 1 DMG/unit to the Active Zone), applies 1 DMG to unsaved at-risk players (1–10), logs the Discord report, and resets rolls/actions.
+          </p>
+        </div>
+      </div>
+
+      <!-- Enemies Column -->
+      <div class="xl:col-span-6 bg-slate-900/60 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              Hostile Forces
+            </h2>
+            <p class="text-xs text-slate-400">Defeating enemy squads immediately lowers next turn's Group DC by 2 per unit.</p>
+          </div>
+          <div data-gm-only class="flex items-center gap-2">
+            <button onclick="spawnReinforcements()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition" title="Spawn max(2, floor(N/2)) enemy units">
+              + Wave
+            </button>
             <button onclick="addEnemy()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition">
               <span>+ Add Enemy</span>
             </button>
