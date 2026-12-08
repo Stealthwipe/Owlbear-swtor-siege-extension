@@ -6,9 +6,25 @@
   <title>Tactical Siege Command Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module">
-    import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.0.1";
-    window.OBR = OBR;
-    window.dispatchEvent(new Event("obr-sdk-loaded"));
+    async function loadObrSdk() {
+      const urls = [
+        "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.0.1/+esm",
+        "https://esm.sh/@owlbear-rodeo/sdk@3.0.1"
+      ];
+      for (const url of urls) {
+        try {
+          const mod = await import(url);
+          if (mod && mod.default) {
+            window.OBR = mod.default;
+            window.dispatchEvent(new Event("obr-sdk-loaded"));
+            return;
+          }
+        } catch (err) {
+          console.warn("Failed loading OBR SDK from", url, err);
+        }
+      }
+    }
+    loadObrSdk();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -300,7 +316,7 @@
             <p class="text-xs text-slate-400">Player names auto-map to Owlbear Character tokens on your active map.</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-sync-obr-players" onclick="importObrCharacterTokens()" class="hidden px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold items-center gap-1.5 transition" title="Add Character tokens from the Owlbear Rodeo map that aren't in the roster yet">
+            <button id="btn-sync-obr-players" onclick="importObrCharacterTokens()" class="px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition" title="Scan active Owlbear Rodeo map and import Character tokens">
               <span>↻ Import Map Tokens</span>
             </button>
             <button onclick="addPlayer()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition">
@@ -704,9 +720,17 @@
       }
     }
 
-    function importObrCharacterTokens() {
-      if (!obrReady || !obrSceneReady) {
-        showToast('Open an active map in Owlbear Rodeo first.', 'warn');
+    async function importObrCharacterTokens() {
+      if (!obrReady && window.OBR && typeof window.OBR.onReady === 'function') {
+        initOwlbearSdk();
+      }
+      if (!obrReady || !window.OBR) {
+        showToast('Not connected to Owlbear Rodeo yet (check top status badge).', 'warn');
+        return;
+      }
+      await refreshObrCharacterTokens();
+      if (!obrSceneReady) {
+        showToast('Open an active map/scene in Owlbear Rodeo first.', 'warn');
         return;
       }
       const mappedIds = new Set(state.players.map(p => p.obrTokenId).filter(Boolean));
@@ -758,30 +782,24 @@
       const badge = document.getElementById('obr-status-badge');
       const dot = document.getElementById('obr-status-dot');
       const text = document.getElementById('obr-status-text');
-      const syncBtn = document.getElementById('btn-sync-obr-players');
       if (!badge || !dot || !text) return;
 
       if (obrReady && obrSceneReady) {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
         text.textContent = `OBR MAP (${obrCharacterTokens.length} TOKENS)`;
-        if (syncBtn) {
-          syncBtn.classList.remove('hidden');
-          syncBtn.classList.add('flex');
-        }
       } else if (obrReady) {
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
         text.textContent = 'OBR LOBBY (NO MAP)';
-        if (syncBtn) {
-          syncBtn.classList.add('hidden');
-          syncBtn.classList.remove('flex');
-        }
       }
     }
 
+    let obrSdkInitialized = false;
     function initOwlbearSdk() {
+      if (obrSdkInitialized) return;
       if (!window.OBR || typeof window.OBR.onReady !== 'function') return;
+      obrSdkInitialized = true;
       window.OBR.onReady(async () => {
         obrReady = true;
         await refreshObrCharacterTokens();
