@@ -1,0 +1,14 @@
+{
+  "name": "SWTOR Siege Command Console",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "author": "SWTOR Guild Command",
+  "description": "Tactical defensive siege tracker with automatic Owlbear Rodeo character token mapping, 0 HP defeat states, defensive zones, and Group DC calculation.",
+  "action": {
+    "title": "Siege Command Console",
+    "icon": "/icon.svg",
+    "popover": "/index.html",
+    "height": 760,
+    "width": 540
+  }
+}

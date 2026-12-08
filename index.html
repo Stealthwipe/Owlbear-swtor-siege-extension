@@ -1,0 +1,430 @@
+<!-- ... existing code ... -->
+  <title>Tactical Siege Command Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module">
+    import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.0.1";
+    window.OBR = OBR;
+    window.dispatchEvent(new Event("obr-sdk-loaded"));
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- ... existing code ... -->
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white uppercase">Siege Command Console</h1>
+            <span id="obr-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700" title="Owlbear Rodeo SDK Connection Status">
+              <span id="obr-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+              <span id="obr-status-text">STANDALONE</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Dynamic Defensive Zones, Combined Arms & Group DC Tracker</p>
+        </div>
+<!-- ... existing code ... -->
+      <!-- Players Column -->
+      <div class="xl:col-span-6 bg-slate-900/60 border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+              Player Roster
+            </h2>
+            <p class="text-xs text-slate-400">Player names auto-map to Owlbear Character tokens on your active map.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-sync-obr-players" onclick="importObrCharacterTokens()" class="hidden px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold items-center gap-1.5 transition" title="Add Character tokens from the Owlbear Rodeo map that aren't in the roster yet">
+              <span>↻ Import Map Tokens</span>
+            </button>
+            <button onclick="addPlayer()" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span>+ Add Player</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="players-container" class="space-y-3 flex-1">
+<!-- ... existing code ... -->
+      players: [
+        { id: createId(), name: 'Commander Vane', rank: 'O6', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 5, maxHp: 5, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' },
+        { id: createId(), name: 'Captain Kaelen', rank: 'O3', unitType: 'Vehicle', specialty: 'Anti-Vehicle', currentHp: 4, maxHp: 4, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' },
+        { id: createId(), name: 'Lieutenant Sera', rank: 'O2', unitType: 'Air', specialty: 'Anti-Air', currentHp: 4, maxHp: 4, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' },
+        { id: createId(), name: 'Sergeant Torin', rank: 'E3', unitType: 'Infantry', specialty: 'Anti-Vehicle', currentHp: 3, maxHp: 3, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' },
+        { id: createId(), name: 'Specialist Mira', rank: 'E2', unitType: 'Infantry', specialty: 'Anti-Air', currentHp: 2, maxHp: 2, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', note: '' }
+      ],
+      enemies: [
+<!-- ... existing code ... -->
+    let state = loadState();
+
+    // --- Owlbear Rodeo SDK Integration ---
+    const OBR_EXT_META_KEY = 'swtor.siege.console/tokenState';
+    let obrReady = false;
+    let obrSceneReady = false;
+    let obrCharacterTokens = []; // { id, name, rawLabel }
+
+    function getCleanTokenName(item) {
+      const labelText = (item.text && typeof item.text.plainText === 'string') ? item.text.plainText.trim() : '';
+      const raw = labelText || (item.name || '').trim();
+      return raw.replace(/\s*\[DEFEATED\]\s*$/i, '').trim();
+    }
+
+    function normalizeName(str) {
+      return String(str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function autoMatchPlayersToObrTokens(shouldSave = true) {
+      if (!obrReady || !obrSceneReady) return;
+      let changed = false;
+
+      state.players.forEach(p => {
+        // Verify existing manual/cached link still exists on the scene
+        if (p.obrTokenId) {
+          const exists = obrCharacterTokens.some(t => t.id === p.obrTokenId);
+          if (!exists) {
+            p.obrTokenId = '';
+            changed = true;
+          }
+        }
+        // If unlinked, auto-map by matching player name to Character token name/label
+        if (!p.obrTokenId && p.name) {
+          const pNorm = normalizeName(p.name);
+          const match = obrCharacterTokens.find(t => normalizeName(t.name) === pNorm);
+          if (match) {
+            p.obrTokenId = match.id;
+            changed = true;
+          }
+        }
+      });
+
+      if (changed && shouldSave) {
+        saveState();
+      }
+    }
+
+    async function refreshObrCharacterTokens() {
+      if (!obrReady || !window.OBR) return;
+      try {
+        obrSceneReady = await window.OBR.scene.isReady();
+        if (!obrSceneReady) {
+          obrCharacterTokens = [];
+          renderPlayers();
+          return;
+        }
+        const items = await window.OBR.scene.items.getItems(
+          item => item.layer === 'CHARACTER' && item.type === 'IMAGE'
+        );
+        obrCharacterTokens = items.map(item => ({
+          id: item.id,
+          name: getCleanTokenName(item) || 'Unnamed Token',
+          rawLabel: (item.text && item.text.plainText) ? item.text.plainText : ''
+        }));
+        autoMatchPlayersToObrTokens(true);
+        renderPlayers();
+      } catch (err) {
+        console.warn('OBR token scan skipped:', err);
+      }
+    }
+
+    async function syncPlayerDeathStateToObr(player) {
+      if (!obrReady || !obrSceneReady || !window.OBR || !player.obrTokenId) return;
+      const isDead = Number(player.currentHp) <= 0;
+      try {
+        await window.OBR.scene.items.updateItems([player.obrTokenId], items => {
+          for (const item of items) {
+            const prevMeta = item.metadata && item.metadata[OBR_EXT_META_KEY];
+            if (isDead) {
+              // Save original token appearance once before applying defeat state
+              if (!prevMeta || !prevMeta.isDefeated) {
+                const origOpacity = (item.style && typeof item.style.opacity === 'number') ? item.style.opacity : 1;
+                const origTint = (item.style && item.style.tint) ? item.style.tint : null;
+                const origPlainText = (item.text && typeof item.text.plainText === 'string') ? item.text.plainText : (item.name || player.name);
+                item.metadata = {
+                  ...(item.metadata || {}),
+                  [OBR_EXT_META_KEY]: {
+                    isDefeated: true,
+                    origOpacity,
+                    origTint,
+                    origPlainText
+                  }
+                };
+              }
+              if (item.style) {
+                item.style.opacity = 0.42;
+                item.style.tint = '#ef4444';
+              }
+              const baseLabel = (item.metadata[OBR_EXT_META_KEY] && item.metadata[OBR_EXT_META_KEY].origPlainText) || getCleanTokenName(item) || player.name;
+              if (item.text) {
+                item.text.plainText = `${baseLabel} [DEFEATED]`;
+              }
+            } else if (prevMeta && prevMeta.isDefeated) {
+              // Restore original token look if player is healed back above 0 HP
+              if (item.style) {
+                item.style.opacity = typeof prevMeta.origOpacity === 'number' ? prevMeta.origOpacity : 1;
+                item.style.tint = prevMeta.origTint || null;
+              }
+              if (item.text && typeof prevMeta.origPlainText === 'string') {
+                item.text.plainText = prevMeta.origPlainText;
+              }
+              const nextMeta = { ...(item.metadata || {}) };
+              delete nextMeta[OBR_EXT_META_KEY];
+              item.metadata = nextMeta;
+            }
+          }
+        });
+      } catch (err) {
+        console.warn('Failed to update OBR token state:', err);
+      }
+    }
+
+    async function syncAllPlayersDeathStateToObr() {
+      if (!obrReady || !obrSceneReady) return;
+      for (const p of state.players) {
+        if (p.obrTokenId) {
+          await syncPlayerDeathStateToObr(p);
+        }
+      }
+    }
+
+    function importObrCharacterTokens() {
+      if (!obrReady || !obrSceneReady) {
+        showToast('Open an active map in Owlbear Rodeo first.', 'warn');
+        return;
+      }
+      const mappedIds = new Set(state.players.map(p => p.obrTokenId).filter(Boolean));
+      const mappedNames = new Set(state.players.map(p => normalizeName(p.name)));
+      let addedCount = 0;
+
+      obrCharacterTokens.forEach(tok => {
+        const clean = tok.name;
+        if (mappedIds.has(tok.id)) return;
+        const existingByName = state.players.find(p => !p.obrTokenId && normalizeName(p.name) === normalizeName(clean));
+        if (existingByName) {
+          existingByName.obrTokenId = tok.id;
+          mappedIds.add(tok.id);
+          return;
+        }
+        if (!mappedNames.has(normalizeName(clean))) {
+          state.players.push({
+            id: createId(),
+            name: clean,
+            rank: 'E1',
+            unitType: 'Infantry',
+            specialty: 'Anti-Infantry',
+            currentHp: 2,
+            maxHp: 2,
+            roll: '',
+            actionMode: 'attack',
+            nat20Mode: 'double_damage',
+            attackTargetId: '',
+            saveTargetId: '',
+            obrTokenId: tok.id,
+            note: ''
+          });
+          mappedIds.add(tok.id);
+          mappedNames.add(normalizeName(clean));
+          addedCount++;
+        }
+      });
+
+      saveState();
+      renderAll();
+      if (addedCount > 0) {
+        showToast(`Imported ${addedCount} character token(s) from map!`, 'success');
+      } else {
+        showToast('All map character tokens are already in the roster.', 'info');
+      }
+    }
+
+    function updateObrConnectionBadge() {
+      const badge = document.getElementById('obr-status-badge');
+      const dot = document.getElementById('obr-status-dot');
+      const text = document.getElementById('obr-status-text');
+      const syncBtn = document.getElementById('btn-sync-obr-players');
+      if (!badge || !dot || !text) return;
+
+      if (obrReady && obrSceneReady) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = `OBR MAP (${obrCharacterTokens.length} TOKENS)`;
+        if (syncBtn) {
+          syncBtn.classList.remove('hidden');
+          syncBtn.classList.add('flex');
+        }
+      } else if (obrReady) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        text.textContent = 'OBR LOBBY (NO MAP)';
+        if (syncBtn) {
+          syncBtn.classList.add('hidden');
+          syncBtn.classList.remove('flex');
+        }
+      }
+    }
+
+    function initOwlbearSdk() {
+      if (!window.OBR || typeof window.OBR.onReady !== 'function') return;
+      window.OBR.onReady(async () => {
+        obrReady = true;
+        await refreshObrCharacterTokens();
+        updateObrConnectionBadge();
+
+        window.OBR.scene.onReadyChange(async isReady => {
+          obrSceneReady = isReady;
+          await refreshObrCharacterTokens();
+          updateObrConnectionBadge();
+        });
+
+        window.OBR.scene.items.onChange(async items => {
+          obrSceneReady = true;
+          obrCharacterTokens = items
+            .filter(item => item.layer === 'CHARACTER' && item.type === 'IMAGE')
+            .map(item => ({
+              id: item.id,
+              name: getCleanTokenName(item) || 'Unnamed Token',
+              rawLabel: (item.text && item.text.plainText) ? item.text.plainText : ''
+            }));
+          autoMatchPlayersToObrTokens(true);
+          updateObrConnectionBadge();
+          renderPlayers();
+        });
+      });
+    }
+
+    function ensureActiveZone() {
+<!-- ... existing code ... -->
+        parsed.players.forEach(p => {
+          if (typeof p.rank === 'undefined') p.rank = '';
+          if (typeof p.obrTokenId === 'undefined') p.obrTokenId = '';
+          if (!UNIT_TYPES.includes(p.unitType)) p.unitType = 'Infantry';
+<!-- ... existing code ... -->
+          } else {
+            const prevHp = Number(p.currentHp);
+            p.currentHp = Math.max(0, prevHp - 1);
+            resolutionNotes.push(`**${p.name}** (Roll \`${p.roll}\`) was **UNSAVED** under fire and took \`1 DMG\` (\`${prevHp} → ${p.currentHp} HP\`).`);
+            if (p.currentHp === 0) {
+              syncPlayerDeathStateToObr(p);
+            }
+          }
+        }
+      });
+<!-- ... existing code ... -->
+    // Players
+    function addPlayer() {
+      const count = state.players.length + 1;
+      const newPlayer = {
+        id: createId(),
+        name: `Operative ${count}`,
+        rank: 'E1',
+        unitType: 'Infantry',
+        specialty: 'Anti-Infantry',
+        currentHp: 2,
+        maxHp: 2,
+        roll: '',
+        actionMode: 'attack',
+        nat20Mode: 'double_damage',
+        attackTargetId: '',
+        saveTargetId: '',
+        obrTokenId: '',
+        note: ''
+      };
+      state.players.push(newPlayer);
+      autoMatchPlayersToObrTokens(false);
+      saveState();
+      renderAll();
+      showToast('Added player to roster.', 'success');
+    }
+
+    function removePlayer(id) {
+<!-- ... existing code ... -->
+      } else if (field === 'currentHp' || field === 'maxHp') {
+        const num = Math.max(0, parseInt(value, 10) || 0);
+        player[field] = num;
+        if (field === 'maxHp' && player.currentHp > num) {
+          player.currentHp = num;
+        }
+        saveState();
+        renderSummary();
+        renderPlayers();
+        renderEnemies();
+        syncPlayerDeathStateToObr(player);
+      } else if (field === 'roll') {
+<!-- ... existing code ... -->
+      } else if (field === 'obrTokenId') {
+        player.obrTokenId = value;
+        saveState();
+        renderPlayers();
+        syncPlayerDeathStateToObr(player);
+        if (value) showToast(`Linked ${player.name} to map token.`, 'success');
+      } else {
+        player[field] = value;
+        if (field === 'name') {
+          player.obrTokenId = '';
+          autoMatchPlayersToObrTokens(false);
+          syncPlayerDeathStateToObr(player);
+        }
+        saveState();
+        if (field === 'name') renderPlayers();
+      }
+    }
+
+    function adjustPlayerHp(id, delta) {
+      const player = state.players.find(p => p.id === id);
+      if (!player) return;
+      player.currentHp = Math.min(player.maxHp, Math.max(0, (Number(player.currentHp) || 0) + delta));
+      saveState();
+      renderSummary();
+      renderPlayers();
+      renderEnemies();
+      syncPlayerDeathStateToObr(player);
+    }
+
+    // Enemies
+<!-- ... existing code ... -->
+        const savedTarget = canSaveAlly && player.saveTargetId
+          ? state.players.find(ally => ally.id === player.saveTargetId)
+          : null;
+
+        const attackTarget = canAttack && player.attackTargetId
+          ? state.enemies.find(e => e.id === player.attackTargetId)
+          : null;
+
+        const linkedToken = obrReady && player.obrTokenId
+          ? obrCharacterTokens.find(t => t.id === player.obrTokenId)
+          : null;
+
+        const otherPlayers = state.players.filter(ally => ally.id !== player.id);
+<!-- ... existing code ... -->
+            <!-- Player HP Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mb-2.5">
+              <div class="h-full ${hpBarColor} transition-all duration-300" style="width: ${hpPct}%"></div>
+            </div>
+
+            ${obrReady ? `
+              <!-- Owlbear Rodeo Character Token Mapping Bar -->
+              <div class="flex items-center justify-between gap-2 mb-2.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border ${linkedToken ? 'border-indigo-500/40' : 'border-slate-800'}">
+                <div class="flex items-center gap-1.5 text-[11px] shrink-0">
+                  <span class="w-2 h-2 rounded-full ${linkedToken ? 'bg-indigo-400' : 'bg-slate-600'}"></span>
+                  <span class="font-mono font-semibold ${linkedToken ? 'text-indigo-300' : 'text-slate-400'}">OBR Token:</span>
+                </div>
+                <select onchange="updatePlayer('${player.id}', 'obrTokenId', this.value)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-md px-2 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-indigo-400">
+                  <option value="">-- Unmapped (Auto-matches by Name) --</option>
+                  ${obrCharacterTokens.map(tok => `<option value="${tok.id}" ${player.obrTokenId === tok.id ? 'selected' : ''}>${escapeHtml(tok.name)}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+
+            <!-- Row 2: Unit Type, Specialty, HP & 1d20 Roll -->
+<!-- ... existing code ... -->
+        parsed.players.forEach(p => {
+          if (typeof p.rank === 'undefined') p.rank = '';
+          if (typeof p.obrTokenId === 'undefined') p.obrTokenId = '';
+          if (!UNIT_TYPES.includes(p.unitType)) p.unitType = 'Infantry';
+<!-- ... existing code ... -->
+    // Initialize UI on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      if (window.OBR) {
+        initOwlbearSdk();
+      } else {
+        window.addEventListener('obr-sdk-loaded', initOwlbearSdk, { once: true });
+      }
+    });
+  </script>
+</body>
+</html>
