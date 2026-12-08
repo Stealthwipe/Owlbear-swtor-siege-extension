@@ -5,26 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tactical Siege Command Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script type="module">
-    async function loadObrSdk() {
-      const urls = [
-        "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.0.1/+esm",
-        "https://esm.sh/@owlbear-rodeo/sdk@3.0.1"
+  <script>
+    window.__obrLoadError = '';
+    (function loadObrBundle() {
+      const cdns = [
+        "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.0.1/dist/obr.umd.js",
+        "https://unpkg.com/@owlbear-rodeo/sdk@3.0.1/dist/obr.umd.js"
       ];
-      for (const url of urls) {
-        try {
-          const mod = await import(url);
-          if (mod && mod.default) {
-            window.OBR = mod.default;
-            window.dispatchEvent(new Event("obr-sdk-loaded"));
-            return;
-          }
-        } catch (err) {
-          console.warn("Failed loading OBR SDK from", url, err);
+      let idx = 0;
+      function tryNext() {
+        if (window.OBR) {
+          window.dispatchEvent(new Event("obr-sdk-loaded"));
+          return;
         }
+        if (idx >= cdns.length) {
+          window.__obrLoadError = 'CDN unreachable';
+          window.dispatchEvent(new Event("obr-sdk-failed"));
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = cdns[idx++];
+        s.async = true;
+        s.onload = function () {
+          if (window.OBR) {
+            window.dispatchEvent(new Event("obr-sdk-loaded"));
+          } else {
+            tryNext();
+          }
+        };
+        s.onerror = tryNext;
+        document.head.appendChild(s);
       }
-    }
-    loadObrSdk();
+      tryNext();
+    })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -792,11 +805,20 @@
         badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
         text.textContent = 'OBR LOBBY (NO MAP)';
+      } else if (window.OBR) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping';
+        text.textContent = 'OBR HANDSHAKE...';
+      } else if (window.__obrLoadError) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/40';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+        text.textContent = 'SDK LOAD FAILED';
       }
     }
 
     let obrSdkInitialized = false;
     function initOwlbearSdk() {
+      updateObrConnectionBadge();
       if (obrSdkInitialized) return;
       if (!window.OBR || typeof window.OBR.onReady !== 'function') return;
       obrSdkInitialized = true;
@@ -2292,10 +2314,12 @@
     // Initialize UI on load
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
+      updateObrConnectionBadge();
       if (window.OBR) {
         initOwlbearSdk();
       } else {
         window.addEventListener('obr-sdk-loaded', initOwlbearSdk, { once: true });
+        window.addEventListener('obr-sdk-failed', updateObrConnectionBadge, { once: true });
       }
     });
   </script>
