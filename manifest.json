@@ -6,8 +6,8 @@
   "description": "Tactical defensive siege tracker with automatic Owlbear Rodeo character token mapping, 0 HP defeat states, defensive zones, and Group DC calculation.",
   "action": {
     "title": "Siege Command Console",
-    "icon": "/icon.svg",
-    "popover": "/index.html",
+    "icon": "/Owlbear-swtor-siege-extension//icon.svg",
+    "popover": "/Owlbear-swtor-siege-extension//index.html",
     "height": 760,
     "width": 540
   }
