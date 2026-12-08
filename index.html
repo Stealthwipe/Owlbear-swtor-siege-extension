@@ -941,42 +941,6 @@
       }
     }
 
-    function applyRolePermissionsToStaticUi() {
-      const gmMode = isGmUser();
-      document.querySelectorAll('[data-gm-only]').forEach(el => {
-        if (gmMode) {
-          el.classList.remove('hidden');
-        } else {
-          el.classList.add('hidden');
-        }
-      });
-
-      const roleBadge = document.getElementById('obr-role-badge');
-      if (roleBadge) {
-        if (!obrReady) {
-          roleBadge.classList.add('hidden');
-          roleBadge.classList.remove('inline-flex');
-        } else if (gmMode) {
-          roleBadge.classList.remove('hidden');
-          roleBadge.classList.add('inline-flex');
-          roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40';
-          roleBadge.textContent = 'GM CONSOLE';
-        } else {
-          roleBadge.classList.remove('hidden');
-          roleBadge.classList.add('inline-flex');
-          roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40';
-          roleBadge.textContent = `PLAYER: ${obrPlayerName || 'OPERATIVE'}`;
-        }
-      }
-
-      const rosterSub = document.getElementById('roster-subtitle');
-      if (rosterSub) {
-        rosterSub.textContent = gmMode
-          ? 'Player names auto-map to Owlbear Character tokens on your active map.'
-          : 'Claim your unit below to roll 1d20, pick targets, save allies, and update your notes live.';
-      }
-    }
-
     async function refreshObrCharacterTokens() {
       if (!obrReady || !window.OBR) return;
       try {
@@ -1317,75 +1281,116 @@
     }
 
     let obrSdkInitialized = false;
+    let obrHandshakeTimer = null;
+
+    async function handleObrConnected() {
+      if (obrReady) return;
+      obrReady = true;
+      clearTimeout(obrHandshakeTimer);
+      try {
+        obrRole = await window.OBR.player.getRole();
+        obrPlayerId = await window.OBR.player.getId();
+        obrPlayerName = await window.OBR.player.getName();
+      } catch (err) {
+        console.warn('OBR player info fallback:', err);
+      }
+
+      try {
+        const roomMeta = await window.OBR.room.getMetadata();
+        if (roomMeta && roomMeta[OBR_ROOM_STATE_KEY]) {
+          applyIncomingRoomState(roomMeta[OBR_ROOM_STATE_KEY]);
+        } else if (obrRole === 'GM') {
+          syncStateToObrRoom();
+        }
+      } catch (err) {
+        console.warn('OBR room metadata read skipped:', err);
+      }
+
+      await refreshObrCharacterTokens();
+      autoClaimMatchingPlayerForCurrentUser();
+      updateObrConnectionBadge();
+      applyRolePermissionsToStaticUi();
+      renderAll();
+
+      window.OBR.player.onChange(playerInfo => {
+        if (playerInfo.role) obrRole = playerInfo.role;
+        if (playerInfo.name) obrPlayerName = playerInfo.name;
+        autoClaimMatchingPlayerForCurrentUser();
+        applyRolePermissionsToStaticUi();
+        renderAll();
+      });
+
+      window.OBR.room.onMetadataChange(meta => {
+        if (meta && meta[OBR_ROOM_STATE_KEY]) {
+          applyIncomingRoomState(meta[OBR_ROOM_STATE_KEY]);
+        }
+      });
+
+      window.OBR.scene.onReadyChange(async isReady => {
+        obrSceneReady = isReady;
+        await refreshObrCharacterTokens();
+        updateObrConnectionBadge();
+      });
+
+      window.OBR.scene.items.onChange(async items => {
+        obrSceneReady = true;
+        obrCharacterTokens = items
+          .filter(item => item.layer === 'CHARACTER' && item.type === 'IMAGE')
+          .map(item => ({
+            id: item.id,
+            name: getCleanTokenName(item) || 'Unnamed Token',
+            rawLabel: (item.text && item.text.plainText) ? item.text.plainText : ''
+          }));
+        if (isGmUser()) {
+          autoMatchPlayersToObrTokens(true);
+        }
+        updateObrConnectionBadge();
+        renderPlayers();
+        renderEnemies();
+      });
+    }
+
     function initOwlbearSdk() {
       updateObrConnectionBadge();
       if (obrSdkInitialized) return;
       if (!window.OBR || typeof window.OBR.onReady !== 'function') return;
       obrSdkInitialized = true;
-      window.OBR.onReady(async () => {
-        obrReady = true;
-        try {
-          obrRole = await window.OBR.player.getRole();
-          obrPlayerId = await window.OBR.player.getId();
-          obrPlayerName = await window.OBR.player.getName();
-        } catch (err) {
-          console.warn('OBR player info fallback:', err);
-        }
 
-        try {
-          const roomMeta = await window.OBR.room.getMetadata();
-          if (roomMeta && roomMeta[OBR_ROOM_STATE_KEY]) {
-            applyIncomingRoomState(roomMeta[OBR_ROOM_STATE_KEY]);
-          } else if (obrRole === 'GM') {
-            syncStateToObrRoom();
-          }
-        } catch (err) {
-          console.warn('OBR room metadata read skipped:', err);
-        }
+      if (window.OBR.isReady) {
+        handleObrConnected();
+        return;
+      }
 
-        await refreshObrCharacterTokens();
-        autoClaimMatchingPlayerForCurrentUser();
-        updateObrConnectionBadge();
-        applyRolePermissionsToStaticUi();
-        renderAll();
-
-        window.OBR.player.onChange(playerInfo => {
-          if (playerInfo.role) obrRole = playerInfo.role;
-          if (playerInfo.name) obrPlayerName = playerInfo.name;
-          autoClaimMatchingPlayerForCurrentUser();
-          applyRolePermissionsToStaticUi();
-          renderAll();
-        });
-
-        window.OBR.room.onMetadataChange(meta => {
-          if (meta && meta[OBR_ROOM_STATE_KEY]) {
-            applyIncomingRoomState(meta[OBR_ROOM_STATE_KEY]);
-          }
-        });
-
-        window.OBR.scene.onReadyChange(async isReady => {
-          obrSceneReady = isReady;
-          await refreshObrCharacterTokens();
-          updateObrConnectionBadge();
-        });
-
-        window.OBR.scene.items.onChange(async items => {
-          obrSceneReady = true;
-          obrCharacterTokens = items
-            .filter(item => item.layer === 'CHARACTER' && item.type === 'IMAGE')
-            .map(item => ({
-              id: item.id,
-              name: getCleanTokenName(item) || 'Unnamed Token',
-              rawLabel: (item.text && item.text.plainText) ? item.text.plainText : ''
-            }));
-          if (isGmUser()) {
-            autoMatchPlayersToObrTokens(true);
-          }
-          updateObrConnectionBadge();
-          renderPlayers();
-          renderEnemies();
-        });
+      window.OBR.onReady(() => {
+        handleObrConnected();
       });
+
+      // Fallback probe in case the initial handshake message raced with module load
+      clearTimeout(obrHandshakeTimer);
+      obrHandshakeTimer = setTimeout(async () => {
+        if (obrReady || !window.OBR) return;
+        try {
+          if (window.OBR.isReady) {
+            await handleObrConnected();
+            return;
+          }
+          // Probe player.getRole() directly to check if channel is actually live
+          await Promise.race([
+            window.OBR.player.getRole(),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('Handshake timeout')), 1500))
+          ]);
+          await handleObrConnected();
+        } catch (err) {
+          const badge = document.getElementById('obr-status-badge');
+          const text = document.getElementById('obr-status-text');
+          if (badge && text && !obrReady) {
+            badge.title = 'Owlbear Rodeo did not respond to SDK handshake. Try closing and reopening the extension popover.';
+            text.textContent = 'OBR RETRYING...';
+          }
+          obrSdkInitialized = false;
+          setTimeout(initOwlbearSdk, 2000);
+        }
+      }, 2500);
     }
 
     function sanitizeLoadedState(parsed) {
