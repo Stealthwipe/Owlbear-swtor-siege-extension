@@ -528,15 +528,146 @@
       </div>
 
       <div class="lg:col-span-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          6. GM Console Controls
+        </h3>
+        <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+          <li><strong class="text-amber-300">Active Zone & Auto-Scale:</strong> Set which zone is currently contested. Use <em>Auto-Scale HP (6×N)</em> to size all zones to your attendance count.</li>
+          <li><strong class="text-rose-300">+ Wave Button:</strong> Spawns <code class="text-slate-200">max(2, floor(N / 2))</code> reinforcement units when a zone falls or on a planned turn milestone.</li>
+          <li><strong class="text-cyan-300">Resolve & Advance Turn:</strong> Automatically applies queued damage, checks unsaved 1–10 players, damages the Active Zone, archives a Discord summary in the <strong>Turn Log</strong> drawer, and clears rolls for the next round.</li>
+          <li><strong class="text-indigo-300">Auto-Save & JSON Backup:</strong> All edits save automatically in your browser. Use <em>Export / Import</em> to prep encounters ahead of event night.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = 'swtor_siege_command_v4';
+
+    const UNIT_TYPES = ['Infantry', 'Vehicle', 'Air'];
+    const SPECIALTIES = ['Anti-Infantry', 'Anti-Vehicle', 'Anti-Air'];
+
+    const GUILD_RANKS = [
+      { rank: 'E1', label: 'E1 - Hopeful / Cadet', hp: 2 },
+      { rank: 'E2', label: 'E2 - Acolyte / Private', hp: 2 },
+      { rank: 'E3', label: 'E3 - Apprentice / Sergeant', hp: 3 },
+      { rank: 'O1', label: 'O1 - Sith Discipe / Lieutenant', hp: 4 },
+      { rank: 'O2', label: 'O2 - Sith Lord / Captain', hp: 4 },
+      { rank: 'O3', label: 'O3 - High Lord / Colonel', hp: 4 },
+      { rank: 'O4', label: 'O4 - Overlord / General', hp: 4 },
+      { rank: 'O5', label: 'O5 - Darth / Governor', hp: 5 },
+      { rank: 'O6', label: 'O6 - Dark Lord / Moff', hp: 5 },
+      { rank: 'O7', label: 'O7 - Dark Council / Grand Moff', hp: 6 },
+      { rank: 'O8', label: 'O8 - Wrath / Supreme Commander', hp: 7 },
+      { rank: 'O9', label: 'O9 - Voice / Grand Vizier', hp: 7 },
+      { rank: 'O10', label: 'O10 - Emperor / Empress', hp: 15 }
+    ];
+
+    const SPECIALTY_TO_TARGET = {
+      'Anti-Infantry': 'Infantry',
+      'Anti-Vehicle': 'Vehicle',
+      'Anti-Air': 'Air'
+    };
+
+    function createId() {
+      return 'id_' + Math.random().toString(36).substring(2, 9);
+    }
+
+    function normalizeName(str) {
+      return String(str || '').replace(/\[DEFEATED\]/gi, '').trim().toLowerCase();
+    }
+
+    function getCleanTokenName(item) {
+      if (!item) return '';
+      const raw = (item.text && item.text.plainText) ? item.text.plainText : (item.name || '');
+      return String(raw).replace(/\[DEFEATED\]/gi, '').trim();
+    }
+
+    const defaultState = {
+      turn: 1,
+      dcModifier: 0,
+      activeZoneId: '',
+      turnLogs: [],
+      zones: [
+        { id: createId(), name: 'Zone 1: Outer Perimeter', currentHp: 30, maxHp: 30, notes: 'Forward barricades & turret emplacements' },
+        { id: createId(), name: 'Zone 2: Courtyard Breach', currentHp: 36, maxHp: 36, notes: 'Reinforced durasteel bulkhead' },
+        { id: createId(), name: 'Zone 3: Command Bunker', currentHp: 45, maxHp: 45, notes: 'Final fallback & shield generator' }
+      ],
+      players: [
+        { id: createId(), name: 'Commander Vane', rank: 'O6', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 5, maxHp: 5, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' },
+        { id: createId(), name: 'Captain Kaelen', rank: 'O3', unitType: 'Vehicle', specialty: 'Anti-Vehicle', currentHp: 4, maxHp: 4, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' },
+        { id: createId(), name: 'Lieutenant Sera', rank: 'O2', unitType: 'Air', specialty: 'Anti-Air', currentHp: 4, maxHp: 4, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' },
+        { id: createId(), name: 'Sergeant Torin', rank: 'E3', unitType: 'Infantry', specialty: 'Anti-Vehicle', currentHp: 3, maxHp: 3, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' },
+        { id: createId(), name: 'Specialist Mira', rank: 'E2', unitType: 'Infantry', specialty: 'Anti-Air', currentHp: 2, maxHp: 2, roll: '', actionMode: 'attack', nat20Mode: 'double_damage', attackTargetId: '', saveTargetId: '', obrTokenId: '', ownerObrPlayerId: '', note: '' }
+      ],
+      enemies: [
+        { id: createId(), name: 'Assault Squad Alpha', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 4, maxHp: 4, note: 'Advancing on Zone 1' },
+        { id: createId(), name: 'Assault Squad Bravo', unitType: 'Infantry', specialty: 'Anti-Infantry', currentHp: 4, maxHp: 4, note: 'Flanking left' },
+        { id: createId(), name: 'Siege Walker KX-9', unitType: 'Vehicle', specialty: 'Anti-Vehicle', currentHp: 6, maxHp: 6, note: 'Heavy artillery shelling' },
+        { id: createId(), name: 'Armored Carrier', unitType: 'Vehicle', specialty: 'Anti-Infantry', currentHp: 5, maxHp: 5, note: 'Deploying troops' },
+        { id: createId(), name: 'Interceptor Wing', unitType: 'Air', specialty: 'Anti-Air', currentHp: 4, maxHp: 4, note: 'Strafing run' },
+        { id: createId(), name: 'Gunship Raptor', unitType: 'Air', specialty: 'Anti-Vehicle', currentHp: 5, maxHp: 5, note: 'High altitude cover' }
+      ]
+    };
+    defaultState.activeZoneId = defaultState.zones[0].id;
+
+    let state = loadState();
+
+    function ensureActiveZone() {
+      if (!Array.isArray(state.zones) || state.zones.length === 0) {
+        state.activeZoneId = '';
+        return null;
+      }
+      const current = state.zones.find(z => z.id === state.activeZoneId);
+      if (current && Number(current.currentHp) > 0) {
+        return current;
+      }
+      const firstIntact = state.zones.find(z => Number(z.currentHp) > 0);
+      if (firstIntact) {
+        state.activeZoneId = firstIntact.id;
+        return firstIntact;
+      }
+      if (!current) {
+        state.activeZoneId = state.zones[0].id;
+        return state.zones[0];
+      }
+      return current;
+    }
+
+    function autoMatchPlayersToObrTokens(shouldSave = false) {
+      if (!Array.isArray(obrCharacterTokens) || obrCharacterTokens.length === 0) return;
+      const validIds = new Set(obrCharacterTokens.map(t => t.id));
+      let changed = false;
+
+      state.players.forEach(p => {
+        if (p.obrTokenId && !validIds.has(p.obrTokenId)) {
+          p.obrTokenId = '';
+          changed = true;
+        }
+        if (!p.obrTokenId) {
+          const match = obrCharacterTokens.find(t => normalizeName(t.name) === normalizeName(p.name));
+          if (match) {
+            p.obrTokenId = match.id;
+            changed = true;
+          }
+        }
+      });
+
+      if (changed && shouldSave) {
+        saveState();
+      }
+    }
+
     // --- Owlbear Rodeo SDK Integration & Room Sync ---
     const OBR_EXT_META_KEY = 'swtor.siege.console/tokenState';
     const OBR_ROOM_STATE_KEY = 'swtor.siege.console/roomState';
     let obrReady = false;
     let obrSceneReady = false;
-    let obrRole = 'GM'; // 'GM' | 'PLAYER' (defaults to 'GM' when standalone outside OBR)
+    let obrRole = 'GM';
     let obrPlayerId = '';
     let obrPlayerName = '';
-    let obrCharacterTokens = []; // { id, name, rawLabel }
+    let obrCharacterTokens = [];
     let isApplyingRemoteRoomState = false;
     let roomSyncTimer = null;
 
@@ -720,15 +851,6 @@
       }
     }
 
-    async function syncAllPlayersDeathStateToObr() {
-      if (!obrReady || !obrSceneReady) return;
-      for (const p of state.players) {
-        if (p.obrTokenId) {
-          await syncPlayerDeathStateToObr(p);
-        }
-      }
-    }
-
     async function importObrCharacterTokens() {
       if (!obrReady && window.OBR && typeof window.OBR.onReady === 'function') {
         initOwlbearSdk();
@@ -770,6 +892,7 @@
             attackTargetId: '',
             saveTargetId: '',
             obrTokenId: tok.id,
+            ownerObrPlayerId: '',
             note: ''
           });
           mappedIds.add(tok.id);
@@ -830,7 +953,6 @@
           console.warn('OBR player info fallback:', err);
         }
 
-        // Load shared room state if already present in this Owlbear room
         try {
           const roomMeta = await window.OBR.room.getMetadata();
           if (roomMeta && roomMeta[OBR_ROOM_STATE_KEY]) {
@@ -883,6 +1005,7 @@
         });
       });
     }
+
     function sanitizeLoadedState(parsed) {
       if (!Array.isArray(parsed.turnLogs)) {
         parsed.turnLogs = [];
@@ -936,70 +1059,6 @@
         console.error('Failed to save state:', e);
       }
       syncStateToObrRoom();
-    }
-      const current = state.zones.find(z => z.id === state.activeZoneId);
-      if (current && Number(current.currentHp) > 0) {
-        return current;
-      }
-      const firstIntact = state.zones.find(z => Number(z.currentHp) > 0);
-      if (firstIntact) {
-        state.activeZoneId = firstIntact.id;
-        return firstIntact;
-      }
-      if (!current) {
-        state.activeZoneId = state.zones[0].id;
-        return state.zones[0];
-      }
-      return current;
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(defaultState));
-        const parsed = JSON.parse(raw);
-        if (!parsed.zones || !parsed.players || !parsed.enemies) {
-          return JSON.parse(JSON.stringify(defaultState));
-        }
-        if (!Array.isArray(parsed.turnLogs)) {
-          parsed.turnLogs = [];
-        }
-        if (typeof parsed.activeZoneId === 'undefined') {
-          parsed.activeZoneId = parsed.zones.length > 0 ? parsed.zones[0].id : '';
-        }
-        parsed.players.forEach(p => {
-          if (typeof p.rank === 'undefined') p.rank = '';
-          if (typeof p.obrTokenId === 'undefined') p.obrTokenId = '';
-          if (!UNIT_TYPES.includes(p.unitType)) p.unitType = 'Infantry';
-          if (!SPECIALTIES.includes(p.specialty)) p.specialty = 'Anti-Infantry';
-          if (!p.actionMode) p.actionMode = 'attack';
-          if (!p.nat20Mode) p.nat20Mode = 'double_damage';
-          if (typeof p.attackTargetId === 'undefined') p.attackTargetId = '';
-          if (typeof p.saveTargetId === 'undefined') p.saveTargetId = '';
-          const r = Number(p.roll);
-          if (p.roll !== '' && p.roll !== null && !isNaN(r) && r >= 1 && r <= 10) {
-            p.attackTargetId = '';
-            p.saveTargetId = '';
-            p.actionMode = 'attack';
-          }
-        });
-        parsed.enemies.forEach(e => {
-          if (!UNIT_TYPES.includes(e.unitType)) e.unitType = 'Infantry';
-          if (!SPECIALTIES.includes(e.specialty)) e.specialty = 'Anti-Infantry';
-        });
-        return parsed;
-      } catch (e) {
-        console.error('Failed to load saved state:', e);
-        return JSON.parse(JSON.stringify(defaultState));
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Failed to save state:', e);
-      }
     }
 
     // --- UI Feedback Helpers ---
@@ -1820,6 +1879,42 @@
         outcomePill.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300';
         outcomePill.textContent = 'FAILED';
         outcomeTitle.className = 'text-base font-bold text-rose-300 my-1';
+        outcomeTitle.textContent = 'Enemy Breaks Through';
+        outcomeDesc.textContent = '0 offensive damage dealt; surviving enemies deal 1 DMG/unit to the Active Zone.';
+      }
+
+      const pendingEl = document.getElementById('pending-tasks-preview');
+      if (pendingEl) {
+        const queuedAttacks = state.players.filter(p => Number(p.currentHp) > 0 && !isPlayerAtRisk(p) && (isPlayerNat20(p) || p.actionMode !== 'save') && p.attackTargetId).length;
+        const queuedSaves = state.players.filter(p => Number(p.currentHp) > 0 && !isPlayerAtRisk(p) && (isPlayerNat20(p) ? p.nat20Mode === 'damage_and_save' : p.actionMode === 'save') && p.saveTargetId).length;
+        const atRiskCount = state.players.filter(p => isPlayerAtRisk(p)).length;
+        const activeZone = ensureActiveZone();
+        const zoneLabel = activeZone ? activeZone.name : 'No Zone';
+        pendingEl.textContent = `Pending: ${queuedAttacks} attack(s) • ${queuedSaves} save(s) • ${atRiskCount} at-risk • Front: ${zoneLabel}`;
+      }
+    }
+
+    function renderZones() {
+      const container = document.getElementById('zones-container');
+      const selectEl = document.getElementById('active-zone-select');
+      const activeZone = ensureActiveZone();
+
+      if (selectEl) {
+        if (state.zones.length === 0) {
+          selectEl.innerHTML = `<option value="">-- No Zones --</option>`;
+        } else {
+          selectEl.innerHTML = state.zones.map(z => {
+            const breached = Number(z.currentHp) <= 0 ? ' [BREACHED]' : '';
+            return `<option value="${z.id}" ${activeZone && activeZone.id === z.id ? 'selected' : ''}>${escapeHtml(z.name)} (${z.currentHp}/${z.maxHp})${breached}</option>`;
+          }).join('');
+        }
+      }
+
+      if (state.zones.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">No defensive zones configured. Click "+ Add Zone" to create one.</div>`;
+        return;
+      }
+
       const gmMode = isGmUser();
 
       container.innerHTML = state.zones.map(zone => {
