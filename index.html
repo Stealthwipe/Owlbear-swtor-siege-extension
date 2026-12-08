@@ -708,6 +708,7 @@
     let obrPlayerId = '';
     let obrPlayerName = '';
     let obrCharacterTokens = [];
+    let isObrPopoverExpanded = false;
     let isApplyingRemoteRoomState = false;
     let roomSyncTimer = null;
 
@@ -748,17 +749,29 @@
     }
 
     function autoClaimMatchingPlayerForCurrentUser() {
-      if (!obrReady || isGmUser() || !obrPlayerId) return;
-      const alreadyOwned = state.players.some(p => p.ownerObrPlayerId === obrPlayerId);
-      if (alreadyOwned) return;
-      if (!obrPlayerName) return;
-
-      const matchingUnclaimed = state.players.find(
+      if (!obrReady || isGmUser() || !obrPlayerId || !obrPlayerName) return;
+      const alreadyOwns = state.players.some(p => p.ownerObrPlayerId === obrPlayerId);
+      if (alreadyOwns) return;
+      const matching = state.players.find(
         p => !p.ownerObrPlayerId && normalizeName(p.name) === normalizeName(obrPlayerName)
       );
-      if (matchingUnclaimed) {
-        matchingUnclaimed.ownerObrPlayerId = obrPlayerId;
+      if (matching) {
+        matching.ownerObrPlayerId = obrPlayerId;
         saveState();
+      }
+    }
+
+    async function openExpandedObrModal() {
+      if (!obrReady || !window.OBR || !window.OBR.action) return;
+      try {
+        isObrPopoverExpanded = !isObrPopoverExpanded;
+        await window.OBR.action.setWidth(isObrPopoverExpanded ? 1120 : 540);
+        await window.OBR.action.setHeight(isObrPopoverExpanded ? 820 : 760);
+        applyRolePermissionsToStaticUi();
+      } catch (err) {
+        isObrPopoverExpanded = !isObrPopoverExpanded;
+        console.warn('Could not resize OBR action popover:', err);
+        showToast('Unable to resize extension window.', 'warn');
       }
     }
 
@@ -809,21 +822,6 @@
       applyRolePermissionsToStaticUi();
       renderAll();
       showToast(`Joined battle as ${displayName}!`, 'success');
-    }
-
-    function openExpandedObrModal() {
-      if (!obrReady || !window.OBR || !window.OBR.modal) return;
-      try {
-        window.OBR.modal.open({
-          id: 'swtor.siege.console/expanded-modal',
-          url: window.location.href,
-          height: 820,
-          width: 1120
-        });
-      } catch (err) {
-        console.warn('Could not open OBR modal:', err);
-        showToast('Unable to open expanded modal.', 'warn');
-      }
     }
 
     function syncStateToObrRoom() {
@@ -890,9 +888,16 @@
 
       const expandBtn = document.getElementById('btn-expand-obr-modal');
       if (expandBtn) {
-        if (obrReady && window.innerWidth < 900) {
+        if (obrReady) {
           expandBtn.classList.remove('hidden');
           expandBtn.classList.add('inline-flex');
+          const labelSpan = expandBtn.querySelector('span');
+          if (labelSpan) {
+            labelSpan.textContent = isObrPopoverExpanded ? 'Compact View' : 'Expand View';
+          }
+          expandBtn.title = isObrPopoverExpanded
+            ? 'Shrink extension popover back to compact width'
+            : 'Expand extension popover to wide layout without losing connection';
         } else {
           expandBtn.classList.add('hidden');
           expandBtn.classList.remove('inline-flex');
