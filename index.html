@@ -5,38 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tactical Siege Command Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
+  <script type="module">
     window.__obrLoadError = '';
-    (function loadObrBundle() {
-      const cdns = [
-        "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.0.1/dist/obr.umd.js",
-        "https://unpkg.com/@owlbear-rodeo/sdk@3.0.1/dist/obr.umd.js"
+    (async function loadObrModule() {
+      const esmUrls = [
+        "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm",
+        "https://esm.sh/@owlbear-rodeo/sdk@3.1.0"
       ];
-      let idx = 0;
-      function tryNext() {
-        if (window.OBR) {
-          window.dispatchEvent(new Event("obr-sdk-loaded"));
-          return;
-        }
-        if (idx >= cdns.length) {
-          window.__obrLoadError = 'CDN unreachable';
-          window.dispatchEvent(new Event("obr-sdk-failed"));
-          return;
-        }
-        const s = document.createElement('script');
-        s.src = cdns[idx++];
-        s.async = true;
-        s.onload = function () {
-          if (window.OBR) {
+      for (const url of esmUrls) {
+        try {
+          const mod = await import(url);
+          const sdk = mod.default || mod.OBR || mod;
+          if (sdk && typeof sdk.onReady === 'function') {
+            window.OBR = sdk;
             window.dispatchEvent(new Event("obr-sdk-loaded"));
-          } else {
-            tryNext();
+            return;
           }
-        };
-        s.onerror = tryNext;
-        document.head.appendChild(s);
+        } catch (err) {
+          console.warn("OBR module load failed for", url, err);
+        }
       }
-      tryNext();
+      window.__obrLoadError = 'ESM CDN unreachable';
+      window.dispatchEvent(new Event("obr-sdk-failed"));
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
